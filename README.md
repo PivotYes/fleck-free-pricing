@@ -7,4 +7,4 @@ Pricing tool for Fleck Free: build new job quotes, review past jobs, and manage 
 - To start fresh, clear the site data in your browser.
 
 ## Live link
-Hosted with GitHub Pages: [link added after setup]
+Hosted with GitHub Pages: https://pivotyes.github.io/fleck-free-pricing/
