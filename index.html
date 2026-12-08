@@ -118,6 +118,21 @@ table.kv tr.tot td{font-weight:700;border-bottom:0}
 .mini th{text-align:left;color:var(--muted);font-weight:400;padding:3px 4px;border-bottom:1px solid var(--line)}
 .mini td{padding:3px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .mini .bad{color:var(--bad);font-weight:700}.mini .warn{color:var(--warn);font-weight:700}
+.viewbar{display:flex;align-items:center;gap:10px;margin:14px 0 10px;flex-wrap:wrap}
+.viewbar>span{font-size:.85rem;color:var(--muted)}
+.viewbar .seg{min-width:200px}
+.sheetwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+.sheet{border-collapse:collapse;font-size:.85rem;width:100%;min-width:760px}
+.sheet th{background:var(--teal-soft);color:var(--ink);font-weight:700;text-align:right;padding:7px 8px;border:1px solid var(--line);white-space:nowrap}
+.sheet th:first-child,.sheet td:first-child,.sheet th.l,.sheet td.l{text-align:left}
+.sheet td{padding:6px 8px;border:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet tr.cur td{background:var(--good-soft);font-weight:700}
+.sheet tr.tot td{font-weight:700;background:var(--bg)}
+.sheet td.bad{color:var(--bad);font-weight:700}.sheet td.warn{color:var(--warn);font-weight:700}
+.sheethead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sheethead h2{font-size:1.05rem;margin:0}
+.sheethead .sp{margin-left:auto}
+.tablepanel{margin-bottom:14px}
 aside.summary{position:sticky;top:84px}
 @media (max-width:900px){aside.summary{position:static}}
 .summary .panel{margin-bottom:12px}
@@ -206,6 +221,7 @@ dialog textarea{min-height:90px}
         </div>
         <datalist id="custList"></datalist>
         <div id="custBox"></div>
+        <div class="viewbar" id="viewbar"></div>
         <div id="lines"></div>
         <div class="addrow" id="addrow"></div>
       </div>
@@ -665,8 +681,80 @@ function renderLine(line){
     </div>
   </article>`;
 }
+let lineView = (function(){ try{ return localStorage.getItem("ff_view")==="table"?"table":"cards"; }catch(_){ return "cards"; } })();
+function renderViewbar(){
+  $("#viewbar").innerHTML = quote.lines.length ? `<span>View</span><div class="seg" role="group" aria-label="View">${[["cards","Cards (edit)"],["table","Table"]].map(o=>`<button type="button" data-lview="${o[0]}" aria-pressed="${lineView===o[0]}">${o[1]}</button>`).join("")}</div>` : "";
+}
+const MLBL={margin:"target margin",markupPct:"markup %",rate:"set rate",markup:"$ over cost",stack:"margin + extra markup"};
+function sheetTable(head,rows,opts){
+  opts=opts||{};
+  return `<div class="sheetwrap"><table class="sheet"><thead><tr>${head.map((h,i)=>`<th${opts.left&&opts.left.includes(i)?' class="l"':""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.cls||""}">${r.cells.map((c,i)=>{const o=typeof c==="object"&&c?c:{v:c};return `<td class="${[o.cls||"",opts.left&&opts.left.includes(i)?"l":""].join(" ").trim()}">${o.v}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function pwSheet(line){
+  const v=line.v, R=rules.pw||{}, sched=R.schedule||[], ex=extrasSplit(v.extras);
+  const emp=n(v.empCostPct)/100, sup=n(v.suppliesPerHour), wk=n(v.hours), ti=Math.min(n(v.tier),sched.length-1);
+  const minM = v.minMargin!=null&&v.minMargin!=="" ? n(v.minMargin) : (R.minMargin||0);
+  const fixedRate = v.method==="rate";
+  const showSup = sup>0||ex.perHour>0;
+  const head=["Time worked","Wage / hr","Emp. costs "+pct(n(v.empCostPct)),"Benefits / hr"].concat(showSup?["Supplies + extras / hr"]:[]).concat(["Cost / hr","Rate / hr","Over cost / hr","Margin","Weekly price","Monthly price","Yearly price","Monthly cost","Gross profit / mo"]);
+  const data=[]; 
+  const rows=sched.map((row,i)=>{
+    const w=n(row.wage), ec=w*emp, b=n(row.benefits), cost=w+ec+b+sup+ex.perHour;
+    const rate = v.method==="markup" ? cost+n(v.markup) : fixedRate ? n(v.rate) : methodPrice(v,cost);
+    const m=marginOf(rate,cost), weekly=rate*wk, monthly=weekly*WEEKS, mcost=cost*wk*WEEKS;
+    const mc = m<0?"bad":m<minM-0.05?"warn":"";
+    const cells=[esc(row.label)+(i===ti?" ◀":""),rate$(w),rate$(ec),rate$(b)].concat(showSup?[rate$(sup+ex.perHour)]:[]).concat([rate$(cost),rate$(rate),rate$(rate-cost),{v:pct(m),cls:mc},money(weekly,2),money(monthly,2),money(monthly*12,2),money(mcost,2),money(monthly-mcost,2)]);
+    data.push(cells.map(c=>typeof c==="object"?c.v:c));
+    return {cls:i===ti?"cur":"",cells};
+  });
+  const how = v.method==="markup" ? rate$(n(v.markup))+"/hr over cost" : fixedRate ? "set rate of "+rate$(n(v.rate))+"/hr for every tier" : v.method==="markupPct" ? n(v.markupPct)+"% markup" : pct(n(v.targetMargin))+" target margin";
+  const notes=[];
+  if(n(v.maintHours)>0) notes.push("Maintenance hours are not in this sheet. They are in the line totals.");
+  if(ex.perMonth||ex.perJob) notes.push("Flat monthly or per-job extras are not in this sheet. They are in the line totals.");
+  return {html:`<div class="panel tablepanel"><div class="sheethead"><h2>Prevailing wage sheet: ${esc(line.name||"Prevailing wage")}</h2><span class="sp"><button class="btn small" data-copysheet="${line.id}">Copy for Google Sheets</button></span></div>
+    <p class="hint" style="margin:6px 0 0">${wk} hrs / week · priced by ${esc(how)} · ◀ is the tier this price uses · monthly = weekly × ${WEEKS.toFixed(2)}${R.scheduleLabel?" · wage schedule: "+esc(R.scheduleLabel):""}</p>
+    ${sheetTable(head,rows)}${notes.map(t=>`<p class="hint" style="margin:6px 0 0">${esc(t)}</p>`).join("")}</div>`, head, data};
+}
+function allSheet(){
+  const head=["Service","Name","Hrs / week","Hrs / month","Cost / hr","Rate / hr","Priced by","Weekly price","Monthly or job price","Yearly price","Job costs","Gross profit","Margin","Profit after overhead"];
+  const data=[]; const T={s:0,c:0,gp:0,net:0}; let anyRec=false;
+  const rows=quote.lines.map(l=>{
+    const r=calc(l), rec=!!r.recurring; if(rec){anyRec=true;T.s+=r.sales;T.c+=r.cost;T.gp+=r.gp;T.net+=r.net;}
+    const hw = rec&&r.hours>0 ? (r.hours/WEEKS).toFixed(1) : "";
+    const mc = r.gpPct<0?"bad":r.belowMin?"warn":"";
+    const cells=[esc(TYPES[l.type].short),esc(l.name||""),hw,r.hours>0?r.hours.toFixed(1):"",r.hours>0?rate$(r.costHr):"",r.rate?rate$(r.rate):"",esc(MLBL[l.v.method]||""),rec?money(r.sales/WEEKS,2):"",money(r.sales,2)+(rec?"":" (job)"),rec?money(r.sales*12,2):"",money(r.cost,2),money(r.gp,2),{v:pct(r.gpPct),cls:mc},money(r.net,2)];
+    data.push(cells.map(c=>typeof c==="object"?c.v:c));
+    return {cells};
+  });
+  if(anyRec){
+    const cells=["Monthly total","","","","","","",money(T.s/WEEKS,2),money(T.s,2),money(T.s*12,2),money(T.c,2),money(T.gp,2),pct(marginOf(T.s,T.c)),money(T.net,2)];
+    data.push(cells); rows.push({cls:"tot",cells});
+  }
+  return {html:`<div class="panel tablepanel"><div class="sheethead"><h2>All services</h2><span class="sp"><button class="btn small" data-copysheet="all">Copy for Google Sheets</button></span></div>
+    <p class="hint" style="margin:6px 0 0">Switch to Cards to change numbers. One-time jobs show their job price and are left out of the monthly total.</p>
+    ${sheetTable(head,rows,{left:[0,1,6]})}</div>`, head, data};
+}
+function renderTableView(){
+  let h=allSheet().html;
+  quote.lines.filter(l=>l.type==="pw").forEach(l=>{ h+=pwSheet(l).html; });
+  return h;
+}
+function copySheet(id){
+  const t = id==="all" ? allSheet() : pwSheet(quote.lines.find(x=>x.id===id));
+  const clean=x=>String(x).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/ ◀/,"").replace(/−/g,"-");
+  const tsv=[t.head].concat(t.data).map(r=>r.map(clean).join("\t")).join("\n");
+  const done=()=>toast("Copied. Paste into Google Sheets.");
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(tsv).then(done,()=>fallbackCopy(tsv,done)); else fallbackCopy(tsv,done);
+}
+function fallbackCopy(txt,done){ const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand("copy");}catch(_){} ta.remove(); ok?done():toast("Could not copy. Try again."); }
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.lview){ lineView=b.dataset.lview; try{localStorage.setItem("ff_view",lineView);}catch(_){} renderLines(); return; }
+  if(b.dataset.copysheet){ copySheet(b.dataset.copysheet); return; }
+});
 function renderLines(){
-  $("#lines").innerHTML = quote.lines.length ? quote.lines.map(renderLine).join("") : `<div class="empty">Add the first service below to start the price.</div>`;
+  renderViewbar();
+  $("#lines").innerHTML = !quote.lines.length ? `<div class="empty">Add the first service below to start the price.</div>` : lineView==="table" ? renderTableView() : quote.lines.map(renderLine).join("");
   $("#addrow").innerHTML = canEditQuote() ? Object.keys(TYPES).map(t=>`<button class="btn" data-add="${t}">+ ${esc(TYPES[t].short)}</button>`).join("") : "";
 }
 function renderCustBox(){
@@ -729,6 +817,7 @@ function actionButtons(T,changedAfter){
 }
 function refreshLine(id){
   const l=quote.lines.find(x=>x.id===id); if(!l)return;
+  if(!$("#R-"+id)){ renderSummary(); return; }
   $("#R-"+id).innerHTML=renderResults(l);
   const rs=$("#RS-"+id); if(rs) rs.innerHTML=ruleStrip(l);
   $("#CH-"+id).innerHTML=chChip(l);
@@ -977,7 +1066,15 @@ function saveCustomer(){
 /* ---------- service rules view ---------- */
 function getPath(o,p){ return p.split(".").reduce((a,k)=>a[k],o); }
 function setPath(o,p,v){ const ks=p.split("."); const last=ks.pop(); ks.reduce((a,k)=>a[k],o)[last]=v; }
-function rulesDirty(){ const d=JSON.stringify(rulesDraft)!==JSON.stringify(rules); $("#rulesMsg").textContent=d?"You have unsaved changes.":"No changes."; }
+function rulesDirty(){ const d=JSON.stringify(rulesDraft)!==JSON.stringify(rules); $("#rulesMsg").textContent=d?"You have unsaved changes.":"No changes."; renderPwCard(); }
+function renderPwCard(){
+  const box=$("#pwCard"); if(!box) return;
+  const R=rulesDraft.pw||{}, emp=n(R.empCostPct)/100, sup=n(R.suppliesPerHour), tiers=R.markupTiers||[];
+  const head=["Time worked","Wage / hr","Benefits / hr","Cost / hr","At "+pct(n(R.targetMargin))+" margin"].concat(tiers.map(t=>esc(t.label)+" (+"+rate$(n(t.add))+")"));
+  const rows=(R.schedule||[]).map(row=>{ const cost=n(row.wage)*(1+emp)+n(row.benefits)+sup;
+    return {cells:[esc(row.label),rate$(n(row.wage)),rate$(n(row.benefits)),rate$(cost),rate$(priceAt(cost,n(R.targetMargin)))].concat(tiers.map(t=>rate$(cost+n(t.add))))}; });
+  box.innerHTML=sheetTable(head,rows)+`<p class="hint" style="margin:6px 0 0">Cost includes ${pct(n(R.empCostPct))} employee costs on the wage${sup?" and supplies":""}. Updates as you edit above.</p>`;
+}
 const RO = () => isAdmin()?"":"disabled";
 function rNum(path,label,unit){ return `<label class="f"><span>${esc(label)}${unit?` <small>${unit}</small>`:""}</span><input type="number" step="any" data-rpath="${path}" value="${esc(getPath(rulesDraft,path))}" ${RO()}></label>`; }
 function rText(path,label){ return `<label class="f"><span>${esc(label)}</span><input type="text" data-rpath="${path}" value="${esc(getPath(rulesDraft,path))}" ${RO()}></label>`; }
@@ -1009,7 +1106,8 @@ function renderRules(){
     rNum("pw.maintWage","Maintenance wage / hr","$")+rNum("pw.maintBenefits","Maint. benefits / hr","$")+rNum("pw.maintRate","Maintenance charge / hr","$"),
     `<div class="rsub">Wage schedule</div><div class="fields" style="margin-bottom:6px">${rText("pw.scheduleLabel","Dates this schedule covers")}</div>
      ${rTable("pw.schedule",[["label","Time worked","text"],["wage","Wage / hr $","num"],["benefits","Benefits / hr $","num"]],{label:"",wage:0,benefits:0},"Add tier")}
-     <div class="rsub">Market add-on over cost</div>${rTable("pw.markupTiers",[["label","Name","text"],["add","Add / hr $","num"]],{label:"",add:0},"Add rate")}`);
+     <div class="rsub">Market add-on over cost</div>${rTable("pw.markupTiers",[["label","Name","text"],["add","Add / hr $","num"]],{label:"",add:0},"Add rate")}
+     <div class="rsub">Rate card (rate / hr by time worked)</div><div id="pwCard"></div>`);
   h+=svcBox("post",R.post.name,"Priced per person per hour. Crew type sets the employee costs.",
     rNum("post.payRate","Pay rate / hr","$")+rNum("post.suppliesPerHour","Supplies / hr","$")+rNum("post.targetMargin","Target margin","%")+rNum("post.minMargin","Minimum margin","%")+rNum("post.overheadPct","Overhead share","%"),
     `<div class="rsub">Crew types</div>${rTable("post.laborTypes",[["label","Crew type","text"],["empCostPct","Employee costs %","num"]],{label:"",empCostPct:0},"Add crew type")}
@@ -1019,6 +1117,7 @@ function renderRules(){
   h+=svcBox("labor",R.labor.name,"Hourly laborers we supply to another company. Margin first, then the extra markup on top.",
     rNum("labor.payRate","Pay rate / hr","$")+rNum("labor.empCostPct","Employee costs","%")+rNum("labor.targetMargin","Margin","%")+rNum("labor.extraMarkupPct","Extra markup","%")+rNum("labor.minMargin","Minimum margin","%")+rNum("labor.overheadPct","Overhead share","%"));
   $("#rulesBox").innerHTML=h;
+  renderPwCard();
 }
 
 /* ---------- team view ---------- */
