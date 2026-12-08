@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fleck Free Pricing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F6FA; --surface:#FFFFFF; --ink:#0E2A45; --muted:#56687A; --line:#D3DEE9;
+  --teal:#034C8C; --teal-soft:#DDEBF6; --good:#2E7D4F; --good-soft:#E0F1E6;
+  --warn:#9A5B00; --warn-soft:#FBEBD2; --bad:#B3261E; --bad-soft:#F8E0DE;
+  --focus:#1879B5; color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1724; --surface:#12233A; --ink:#E6EEF6; --muted:#9DB0C3; --line:#263A52;
+  --teal:#5AA9E6; --teal-soft:#16314F; --good:#6CCB8E; --good-soft:#18342A;
+  --warn:#F0B35A; --warn-soft:#3A2C14; --bad:#F0877F; --bad-soft:#3E1D1B; --focus:#5AA9E6; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0B1724; --surface:#12233A; --ink:#E6EEF6; --muted:#9DB0C3; --line:#263A52;
+  --teal:#5AA9E6; --teal-soft:#16314F; --good:#6CCB8E; --good-soft:#18342A;
+  --warn:#F0B35A; --warn-soft:#3A2C14; --bad:#F0877F; --bad-soft:#3E1D1B; --focus:#5AA9E6; color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:4px solid #034C8C;box-shadow:inset 0 -4px 0 #1879B5}
+.bar{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.15rem;margin-right:auto;display:flex;align-items:center;gap:14px}
+.brand img{height:44px;width:auto;display:block;background:#fff;border-radius:6px;padding:2px 4px}
+.brand span{border-left:1px solid var(--line);padding-left:14px;color:var(--teal)}
+.brand small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
+nav{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;flex-wrap:wrap}
+nav button{border:0;background:transparent;padding:8px 12px;border-radius:7px;cursor:pointer;color:var(--muted);position:relative}
+nav button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--line)}
+nav .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--bad);color:#fff;font-size:.72rem;line-height:18px;text-align:center}
+nav .badge[hidden]{display:none}
+.who{font-size:.8rem;color:var(--muted);text-align:right}
+.who b{display:block;color:var(--ink);font-size:.85rem}
+main{max-width:1240px;margin:0 auto;padding:20px}
+.view[hidden]{display:none}
+.build{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media (max-width:900px){.build{grid-template-columns:1fr}}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.2rem;margin:0}
+p.lead{margin:0 0 18px;color:var(--muted);max-width:70ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.client{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+label.f > span{display:flex;justify-content:space-between;gap:6px}
+input[type=number],input[type=text],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);width:100%;min-width:0}
+input:disabled,select:disabled,textarea:disabled{background:var(--bg);color:var(--muted)}
+input.changed{border-color:var(--warn);background:var(--warn-soft)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:linear-gradient(180deg,#1879B5,#034C8C);border-color:#034C8C;color:#fff;font-weight:700}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff;font-weight:700}
+.btn.warnb{border-color:var(--warn);color:var(--warn)}
+.btn.small{padding:4px 10px;font-size:.85rem}
+.btn[hidden]{display:none}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 20px}
+.addrow .btn{border-style:dashed}
+.custbox{margin-bottom:16px;border-left:4px solid var(--teal)}
+.custbox h3{margin:0 0 6px;font-size:1rem}
+.chip{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:99px;background:var(--teal-soft);color:var(--teal);margin:2px 4px 2px 0}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.grey{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.line{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
+.line-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.line-head input{max-width:260px;font-weight:700}
+.line-head .sp{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.line-rule{padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.line-rule b{color:var(--ink)}
+.line-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:640px){.line-body{grid-template-columns:1fr}}
+.inputs{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;align-content:start;border-right:1px solid var(--line)}
+@media (max-width:640px){.inputs{border-right:0;border-bottom:1px solid var(--line)}}
+.inputs .wide{grid-column:1/-1}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1 1 auto;border:0;background:var(--surface);padding:7px 8px;cursor:pointer;font-size:.85rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:#034C8C;color:#fff;font-weight:700}
+.results{padding:14px 16px}
+.bigrate{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bigrate b{font-size:2rem;line-height:1.1}
+.bigrate span{color:var(--muted)}
+.meter{position:relative;margin:30px 0 58px;height:14px;border-radius:7px;background:var(--bad-soft)}
+.meter .zone{position:absolute;top:0;bottom:0;border-radius:7px}
+.meter .z-min{background:var(--warn-soft)}
+.meter .z-ok{background:var(--good-soft)}
+.meter .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--line)}
+.meter .tick.low em{top:32px}.meter .tick.lower em{top:44px}
+.meter .tick em{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:.7rem;color:var(--muted);white-space:nowrap}
+.meter .pin{position:absolute;top:-7px;width:4px;height:28px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.meter .pin i{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-style:normal;font-size:.75rem;font-weight:700;white-space:nowrap;background:var(--ink);color:var(--surface);padding:1px 6px;border-radius:4px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:-14px;margin-bottom:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.legend .l1::before{background:var(--bad-soft)}.legend .l2::before{background:var(--warn-soft)}.legend .l3::before{background:var(--good-soft)}
+table.kv{width:100%;border-collapse:collapse;font-size:.9rem}
+table.kv td{padding:4px 0;border-bottom:1px solid var(--line)}
+table.kv td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table.kv tr.tot td{font-weight:700;border-bottom:0}
+.flag{margin-top:10px;padding:8px 10px;border-radius:8px;font-size:.88rem}
+.flag.bad{background:var(--bad-soft);color:var(--bad)}
+.flag.warn{background:var(--warn-soft);color:var(--warn)}
+.flag.ok{background:var(--good-soft);color:var(--good)}
+.flag.info{background:var(--teal-soft);color:var(--teal)}
+.tiers{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tiers button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 10px;font-size:.8rem;cursor:pointer}
+.mini{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:10px}
+.mini th{text-align:left;color:var(--muted);font-weight:400;padding:3px 4px;border-bottom:1px solid var(--line)}
+.mini td{padding:3px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.mini .bad{color:var(--bad);font-weight:700}.mini .warn{color:var(--warn);font-weight:700}
+aside.summary{position:sticky;top:84px}
+@media (max-width:900px){aside.summary{position:static}}
+.summary .panel{margin-bottom:12px}
+.summary h2{margin-bottom:10px}
+.summary .total{font-size:1.6rem;font-weight:700}
+.summary .sub{color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.statusbig{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.log{list-style:none;margin:0;padding:0;font-size:.85rem}
+.log li{padding:6px 0;border-bottom:1px solid var(--line)}
+.log li:last-child{border-bottom:0}
+.log small{color:var(--muted);display:block}
+.log q{display:block;color:var(--ink);font-style:italic;quotes:none;margin-top:2px}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;margin-bottom:16px}
+.rules-grid{display:grid;gap:16px}
+.rules-svc .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.rtable{width:100%;max-width:760px;border-collapse:collapse;font-size:.9rem;margin-bottom:6px}
+.rtable th{text-align:left;font-weight:400;color:var(--muted);padding:4px;font-size:.82rem}
+.rtable td{padding:3px 4px;vertical-align:top}
+.rtable input,.rtable select{padding:6px 8px}
+.rsub{margin:14px 0 6px;font-weight:700;font-size:.95rem}
+.hint{font-size:.82rem;color:var(--muted);margin:0 0 8px;max-width:72ch}
+.lockmsg{margin-bottom:14px}
+.savebar{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px -20px -20px}
+.savebar[hidden]{display:none}
+.savebar .msg{margin-right:auto;color:var(--muted);font-size:.9rem}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filters input{max-width:280px}
+.filters select{max-width:220px}
+.qrow{display:grid;grid-template-columns:minmax(0,2fr) 1fr 1.2fr 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.qrow:last-child{border-bottom:0}
+@media (max-width:760px){.qrow{grid-template-columns:1fr 1fr}}
+.qrow b{display:block}
+.qrow small{color:var(--muted);display:block}
+.crow{padding:14px 16px;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.crow-top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.crow-top > div:first-child{margin-right:auto}
+.member{display:grid;grid-template-columns:40px minmax(0,1fr) 180px auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.member:last-child{border-bottom:0}
+.member img{width:36px;height:36px;border-radius:50%}
+@media (max-width:600px){.member{grid-template-columns:40px 1fr}.member select,.member .btn{grid-column:2}}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.roles .panel{padding:12px}
+.roles b{display:block;margin-bottom:4px}
+.roles p{margin:0;font-size:.85rem;color:var(--muted)}
+.search-res{border:1px solid var(--line);border-radius:8px;margin-top:6px;max-height:220px;overflow:auto}
+.search-res:empty{display:none}
+.search-res button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--surface);padding:8px 10px;cursor:pointer}
+.search-res img{width:24px;height:24px;border-radius:50%}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);max-width:700px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog textarea{min-height:90px}
+#copyText{height:300px;font-size:.9rem}
+.dlg-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><img src="data:image/png;base64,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" alt="Fleck Free"><span>Pricing calculator<small id="sync">Loading…</small></span></div>
+    <nav role="tablist">
+      <button role="tab" data-view="build" aria-selected="true">Build a price</button>
+      <button role="tab" data-view="saved" aria-selected="false">Prices<span class="badge" id="revBadge" hidden></span></button>
+      <button role="tab" data-view="customers" aria-selected="false">Customer rules</button>
+      <button role="tab" data-view="rules" aria-selected="false">Service rules</button>
+      <button role="tab" data-view="team" aria-selected="false">Team</button>
+    </nav>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="v-build">
+    <div class="build">
+      <div>
+        <h1 id="qTitle">New price</h1>
+        <p class="lead">Pick the customer first. Their rules load into every service. Numbers you change for this job turn orange and are shown to the reviewer.</p>
+        <div class="client panel">
+          <label class="f"><span>Customer</span><input type="text" id="qClient" list="custList" placeholder="Start typing a customer" autocomplete="off"></label>
+          <label class="f"><span>Property / address</span><input type="text" id="qProperty" placeholder="Building address"></label>
+          <label class="f" style="grid-column:1/-1"><span>Notes for the reviewer</span><input type="text" id="qNotes" placeholder="Why this price, anything special"></label>
+        </div>
+        <datalist id="custList"></datalist>
+        <div id="custBox"></div>
+        <div id="lines"></div>
+        <div class="addrow" id="addrow"></div>
+      </div>
+      <aside class="summary" id="summary"></aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-saved" hidden>
+    <h1>Prices</h1>
+    <p class="lead">Every saved price, with its status and who has it.</p>
+    <div class="filters">
+      <input type="text" id="qSearch" placeholder="Search customer or address">
+      <select id="qFilter" aria-label="Filter">
+        <option value="all">All prices</option>
+        <option value="mine-review">Waiting for my review</option>
+        <option value="review">All in review</option>
+        <option value="mine">Made by me</option>
+        <option value="Draft">Drafts</option>
+        <option value="Changes needed">Changes needed</option>
+        <option value="Approved">Approved</option>
+        <option value="Sent">Sent</option>
+        <option value="Won">Won</option>
+        <option value="Lost">Lost</option>
+      </select>
+    </div>
+    <div class="panel" style="padding:0" id="savedList"></div>
+  </section>
+
+  <section class="view" id="v-customers" hidden>
+    <h1>Customer rules</h1>
+    <p class="lead">Set how a customer is always priced, for all services or one service. When the office picks this customer, the rule loads into the price and shows on top.</p>
+    <div id="custLock"></div>
+    <div class="filters"><input type="text" id="cSearch" placeholder="Search customers"><button class="btn primary" id="addCust">+ Add customer rule</button></div>
+    <div class="panel" style="padding:0" id="custListBox"></div>
+  </section>
+
+  <section class="view" id="v-rules" hidden>
+    <h1>Service rules</h1>
+    <p class="lead">The starting numbers for each type of job. Customer rules sit on top of these. Prices already saved keep their own numbers.</p>
+    <div id="rulesLock"></div>
+    <div class="rules-grid" id="rulesBox"></div>
+    <div class="savebar" id="rulesBar">
+      <span class="msg" id="rulesMsg">No changes.</span>
+      <button class="btn" id="rulesReset">Restore starting numbers</button>
+      <button class="btn" id="rulesDiscard">Discard changes</button>
+      <button class="btn primary" id="rulesSave">Save rules</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-team" hidden>
+    <h1>Team</h1>
+    <p class="lead">Who uses this app and what each person can do.</p>
+    <div class="roles">
+      <div class="panel"><b>Admin</b><p>Changes service rules, customer rules and the team. Approves prices.</p></div>
+      <div class="panel"><b>Manager</b><p>Builds prices and approves or sends back prices in review.</p></div>
+      <div class="panel"><b>Estimator</b><p>Builds prices, can change numbers for a job, sends for review.</p></div>
+      <div class="panel"><b>View only</b><p>Sees prices and rules. Can't change anything.</p></div>
+    </div>
+    <div id="teamLock"></div>
+    <div class="panel" style="margin-bottom:16px" id="approvalBox"></div>
+    <div class="panel" style="padding:0;margin-bottom:12px" id="memberList"></div>
+    <div class="panel" id="addMemberBox"></div>
+  </section>
+</main>
+
+<dialog id="copyDlg">
+  <h2 style="margin-bottom:8px">Price summary</h2>
+  <p class="hint">Copy this into the proposal, email or ClickUp.</p>
+  <textarea id="copyText" readonly></textarea>
+  <div class="dlg-foot"><button class="btn" data-close="copyDlg">Close</button><button class="btn primary" id="copyBtn">Copy text</button></div>
+</dialog>
+
+<dialog id="actDlg">
+  <h2 id="actTitle" style="margin-bottom:8px"></h2>
+  <div id="actBody"></div>
+  <div class="dlg-foot"><button class="btn" data-close="actDlg">Cancel</button><button class="btn primary" id="actGo"></button></div>
+</dialog>
+
+<dialog id="custDlg">
+  <h2 id="custDlgTitle" style="margin-bottom:10px">Customer rule</h2>
+  <div class="client" style="margin-bottom:10px">
+    <label class="f"><span>Customer name</span><input type="text" id="cName"></label>
+    <label class="f" style="grid-column:1/-1"><span>Note for the office</span><input type="text" id="cNote" placeholder="e.g. Always 20% markup, approved by owner"></label>
+  </div>
+  <div class="rsub" style="margin-top:0">Rules</div>
+  <p class="hint">A rule for one service beats a rule for all services. Leave minimum margin empty to use the service rule.</p>
+  <div id="cRules"></div>
+  <button class="btn small" id="cAddRule">+ Add rule</button>
+  <div class="dlg-foot"><button class="btn warnb" id="cDelete" style="margin-right:auto">Delete customer</button><button class="btn" data-close="custDlg">Cancel</button><button class="btn primary" id="cSave">Save customer</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+const START_RULES = {
+  steady:{ name:"Regular building cleaning", payRate:19, empCostPct:14, suppliesPerHour:5.75, overheadPct:20.8, targetMargin:25, minMargin:20,
+    tiersWithSupplies:[{label:"Cheap",rate:36.8},{label:"Good",rate:37.8},{label:"Better",rate:38.8},{label:"Very good",rate:39.8}],
+    tiersNoSupplies:[{label:"Cheap",rate:30.8},{label:"Good",rate:31.8},{label:"Better",rate:32.8},{label:"Very good",rate:33.8}], extras:[] },
+  pw:{ name:"Prevailing wage building", empCostPct:13, suppliesPerHour:0, overheadPct:20.8, targetMargin:15, minMargin:12,
+    scheduleLabel:"1/1/2026 to 6/30/2026 (update to current)",
+    schedule:[{label:"Months 0-3",wage:22.33,benefits:0},{label:"Months 4-12",wage:22.33,benefits:12.25},{label:"Months 13-21",wage:22.33,benefits:15.82},{label:"Months 22-41",wage:25.31,benefits:15.82},{label:"Months 42+",wage:29.78,benefits:16.07}],
+    markupTiers:[{label:"Cheap",add:9},{label:"Good",add:10},{label:"Better",add:11},{label:"Very good",add:12}],
+    maintWage:0, maintBenefits:0, maintRate:0, extras:[] },
+  post:{ name:"Post construction / deep cleaning", payRate:22, suppliesPerHour:6, overheadPct:20.8, targetMargin:30, minMargin:25,
+    laborTypes:[{label:"1099, no insurance from us",empCostPct:2},{label:"1099, with our insurance",empCostPct:8},{label:"Our employee",empCostPct:14}],
+    tiers:[{label:"Lowest",rate:38},{label:"Cheap",rate:40},{label:"Good",rate:41},{label:"Better",rate:42},{label:"Very good",rate:43},{label:"Top",rate:45}], extras:[] },
+  rm:{ name:"Repairs and maintenance", billRate:95, techCostPerHour:0, materialsMarkupPct:0, overheadPct:20.8, targetMargin:30, minMargin:25, extras:[] },
+  labor:{ name:"Laborers (hourly, for another company)", payRate:22, empCostPct:14, overheadPct:20.8, targetMargin:20, extraMarkupPct:10, minMargin:15, extras:[] }
+};
+const TYPES = {
+  steady:{short:"Regular building", recurring:true},
+  pw:{short:"Prevailing wage", recurring:true},
+  post:{short:"Post / deep job", recurring:false},
+  rm:{short:"Repairs job", recurring:false},
+  labor:{short:"Laborers", recurring:true},
+  custom:{short:"Other item", recurring:null}
+};
+const SVC_KEYS = ["steady","pw","post","rm","labor"];
+const STATUS_CHIP = {"Draft":"grey","In review":"warn","Changes needed":"bad","Approved":"good","Sent":"","Won":"good","Lost":"grey"};
+const ROLES = ["Admin","Manager","Estimator","View only"];
+const METHOD_NAMES = {margin:"Target margin", markupPct:"Markup %", rate:"Set rate", markup:"$ over cost", stack:"Margin + extra markup"};
+const RULE_KEYS = ["payRate","empCostPct","suppliesPerHour","targetMargin","markupPct","rate","markup","overheadPct","minMargin","extraMarkupPct","techCostPerHour","materialsMarkupPct","maintWage","maintBenefits","maintRate"];
+const JOB_KEYS = ["hours","hoursUnit","supplies","tier","crew","hoursEach","days","laborType","materials","maintHours","people","suppliesFlat","qty","unitCost","unitPrice","recurring","extras"];
+
+const $ = s => document.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n = v => { const x = parseFloat(v); return isFinite(x)?x:0; };
+const money = (v,d=0) => (v<0?"−":"")+"$"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const rate$ = v => money(v,2);
+const pct = v => (isFinite(v)?(+v).toFixed(1):"0.0")+"%";
+const WEEKS = 52/12;
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const when = iso => { if(!iso) return ""; const d=new Date(iso); return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}); };
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2400);}
+function priceAt(cost, marginPct){ const m=marginPct/100; return m>=1?cost*10:cost/(1-m); }
+function marginOf(price,cost){ return price>0?(price-cost)/price*100:0; }
+function markupFromMargin(m){ return m>=100?0:Math.round(m/(100-m)*1000)/10; }
+function marginFromMarkup(k){ return k<=-100?0:k/(100+k)*100; }
+function mergeRules(saved){
+  const r = clone(START_RULES); if(!saved) return r;
+  for(const k of SVC_KEYS){ if(saved[k] && typeof saved[k]==="object") r[k]=Object.assign(r[k],saved[k]); }
+  return r;
+}
+function extrasSplit(extras){
+  let perHour=0, perMonth=0, perJob=0;
+  (extras||[]).forEach(e=>{ const a=n(e.amount); if(e.unit==="hour")perHour+=a; else if(e.unit==="month")perMonth+=a; else perJob+=a; });
+  return {perHour,perMonth,perJob};
+}
+function methodPrice(v,cost){ return v.method==="markupPct" ? cost*(1+n(v.markupPct)/100) : priceAt(cost,n(v.targetMargin)); }
+
+/* ---------- state ---------- */
+let rules = clone(START_RULES), rulesDraft = clone(rules);
+let team = {members:{}, approvalMode:"changes", defaultReviewer:null};
+let customers = [], quotes = [];
+const ME = {id:"local", role:"Admin", isOwner:true, canEdit:true, canWrite:true, name:"You"};
+const NAMES = {};
+let userApi = null;
+let quote = newQuote();
+function newQuote(){ return {id:uid("q"), client:"", customerId:null, property:"", notes:"", status:"Draft", lines:[], log:[], created:new Date().toISOString(), createdBy:ME.id, reviewerId:null}; }
+
+/* ---------- roles ---------- */
+const isAdmin = () => ME.role==="Admin";
+const canApprove = () => ME.role==="Admin" || ME.role==="Manager";
+const canBuild = () => ME.role!=="View only";
+function reviewers(){ return Object.keys(team.members||{}).filter(id=>["Admin","Manager"].includes((team.members[id]||{}).role)); }
+function nameOf(id){ if(!id) return "Someone"; if(id===ME.id) return ME.name&&ME.name!=="You"?ME.name+" (you)":"You"; return NAMES[id] || "Someone"; }
+async function resolveNames(ids){
+  if(!userApi) return;
+  const need=[...new Set(ids.filter(x=>x && x!=="local" && !NAMES[x]))];
+  if(!need.length) return;
+  try{ const ps=await userApi.profiles(need); let got=false; for(const id of need){ if(ps && ps[id] && ps[id].name){ NAMES[id]=ps[id].name; got=true; } } if(got) rerenderSoft(); }catch(_){}
+}
+function allIds(){
+  const ids=Object.keys(team.members||{});
+  quotes.forEach(q=>{ ids.push(q.createdBy,q.reviewerId,q.updatedBy,q.approvedBy); (q.log||[]).forEach(l=>ids.push(l.by)); });
+  customers.forEach(c=>ids.push(c.updatedBy));
+  return ids;
+}
+
+/* ---------- customer rules ---------- */
+function customerById(id){ return id ? customers.find(c=>c.id===id)||null : null; }
+function customerByName(name){ const s=String(name||"").trim().toLowerCase(); return s?customers.find(c=>String(c.name||"").trim().toLowerCase()===s)||null:null; }
+function custRuleFor(cust,type){
+  if(!cust || !cust.rules) return null;
+  return cust.rules.find(r=>r.service===type) || cust.rules.find(r=>r.service==="all") || null;
+}
+function ruleText(r){
+  if(!r) return "";
+  const v=n(r.value);
+  let t = r.method==="margin" ? pct(v)+" margin" : r.method==="markupPct" ? v+"% markup" : r.method==="addHr" ? rate$(v)+"/hr over cost" : rate$(v)+"/hr";
+  if(r.minMargin!==""&&r.minMargin!=null) t += ", min margin "+pct(n(r.minMargin));
+  return t;
+}
+function svcLabel(s){ return s==="all"?"All services":(TYPES[s]?TYPES[s].short:s); }
+
+/* ---------- lines ---------- */
+function baseDefaults(type){
+  const r = rules;
+  if(type==="steady") return {hours:20, hoursUnit:"week", payRate:r.steady.payRate, empCostPct:r.steady.empCostPct, supplies:"ours", suppliesPerHour:r.steady.suppliesPerHour, method:"margin", targetMargin:r.steady.targetMargin, markupPct:markupFromMargin(r.steady.targetMargin), rate:r.steady.tiersWithSupplies[1]?r.steady.tiersWithSupplies[1].rate:37, minMargin:r.steady.minMargin, overheadPct:r.steady.overheadPct, extras:clone(r.steady.extras)};
+  if(type==="pw") return {hours:20, tier:1, empCostPct:r.pw.empCostPct, suppliesPerHour:r.pw.suppliesPerHour, method:"margin", targetMargin:r.pw.targetMargin, markupPct:markupFromMargin(r.pw.targetMargin), markup:r.pw.markupTiers[1]?r.pw.markupTiers[1].add:10, rate:0, minMargin:r.pw.minMargin, maintHours:0, maintWage:r.pw.maintWage, maintBenefits:r.pw.maintBenefits, maintRate:r.pw.maintRate, overheadPct:r.pw.overheadPct, extras:clone(r.pw.extras)};
+  if(type==="post") return {crew:5, hoursEach:9, days:1, laborType:1, payRate:r.post.payRate, suppliesPerHour:r.post.suppliesPerHour, suppliesFlat:0, method:"margin", targetMargin:r.post.targetMargin, markupPct:markupFromMargin(r.post.targetMargin), rate:r.post.tiers[3]?r.post.tiers[3].rate:42, minMargin:r.post.minMargin, overheadPct:r.post.overheadPct, extras:clone(r.post.extras)};
+  if(type==="rm") return {hours:4, method:"rate", rate:r.rm.billRate, targetMargin:r.rm.targetMargin, markupPct:markupFromMargin(r.rm.targetMargin), minMargin:r.rm.minMargin, techCostPerHour:r.rm.techCostPerHour, materials:0, materialsMarkupPct:r.rm.materialsMarkupPct, overheadPct:r.rm.overheadPct, extras:clone(r.rm.extras)};
+  if(type==="labor") return {hours:40, people:1, payRate:r.labor.payRate, empCostPct:r.labor.empCostPct, method:"stack", targetMargin:r.labor.targetMargin, extraMarkupPct:r.labor.extraMarkupPct, markupPct:markupFromMargin(r.labor.targetMargin), rate:0, minMargin:r.labor.minMargin, overheadPct:r.labor.overheadPct, extras:clone(r.labor.extras)};
+  return {qty:1, unitCost:0, unitPrice:0, recurring:"month", overheadPct:20.8};
+}
+function lineDefaults(type, cust){
+  const d = baseDefaults(type);
+  const r = type==="custom" ? null : custRuleFor(cust,type);
+  if(r){
+    const v=n(r.value);
+    if(r.method==="margin"){ d.method="margin"; d.targetMargin=v; }
+    else if(r.method==="markupPct"){ d.method="markupPct"; d.markupPct=v; }
+    else if(r.method==="rate"){ d.method="rate"; d.rate=v; }
+    else if(r.method==="addHr" && type==="pw"){ d.method="markup"; d.markup=v; }
+    if(r.minMargin!==""&&r.minMargin!=null) d.minMargin=n(r.minMargin);
+  }
+  return d;
+}
+function quoteCust(){ return customerById(quote.customerId); }
+function fillMissing(line){ const d=lineDefaults(line.type,quoteCust()); for(const k in d){ if(!(k in line.v)) line.v[k]=d[k]; } }
+
+/* ---------- calculations ---------- */
+function calc(line){
+  const v=line.v, t=line.type, R=rules[t]||{};
+  const minM = v.minMargin!=null && v.minMargin!=="" ? n(v.minMargin) : (R.minMargin||0);
+  const out={rows:[], flags:[], tiers:[], recurring:TYPES[t].recurring, unit:"", minMargin:minM};
+  const ex = extrasSplit(v.extras);
+
+  if(t==="steady"){
+    const hrs = v.hoursUnit==="week" ? n(v.hours)*WEEKS : n(v.hours);
+    const labor = n(v.payRate)*(1+n(v.empCostPct)/100);
+    const sup = v.supplies==="ours" ? n(v.suppliesPerHour) : 0;
+    const costHr = labor+sup+ex.perHour, fixed = ex.perMonth+ex.perJob, cost = costHr*hrs+fixed;
+    const rate = v.method==="rate" ? n(v.rate) : (hrs>0?methodPrice(v,cost)/hrs:0);
+    Object.assign(out,{hours:hrs, costHr:hrs>0?cost/hrs:costHr, rate, sales:rate*hrs, cost, unit:"per hour", period:"month"});
+    out.tiers = (v.supplies==="ours"?R.tiersWithSupplies:R.tiersNoSupplies)||[];
+    out.rows=[["Hours a month",hrs.toFixed(1)],["Labor + employee costs / hr",rate$(labor)],["Supplies / hr",rate$(sup)]];
+    if(ex.perHour||fixed) out.rows.push(["Extra costs",money(ex.perHour*hrs+fixed)]);
+  }
+  else if(t==="pw"){
+    const sched=R.schedule||[]; const ti=Math.min(n(v.tier),sched.length-1); const s=sched[ti]||{wage:0,benefits:0};
+    const costAt = row => n(row.wage)*(1+n(v.empCostPct)/100)+n(row.benefits)+n(v.suppliesPerHour)+ex.perHour;
+    const hrs=n(v.hours)*WEEKS, costHr=costAt(s);
+    const rate = v.method==="markup" ? costHr+n(v.markup) : v.method==="rate" ? n(v.rate) : methodPrice(v,costHr);
+    const mHrs=n(v.maintHours)*WEEKS, mCostHr=n(v.maintWage)*(1+n(v.empCostPct)/100)+n(v.maintBenefits);
+    const fixed=ex.perMonth+ex.perJob, cost=costHr*hrs+mCostHr*mHrs+fixed, sales=rate*hrs+n(v.maintRate)*mHrs;
+    Object.assign(out,{hours:hrs, costHr:costHr+(hrs>0?fixed/hrs:0), rate, sales, cost, unit:"per hour", period:"month"});
+    out.tiers=(R.markupTiers||[]).map(m=>({label:m.label, rate:costHr+n(m.add)}));
+    out.rows=[["Cleaning hours a month",hrs.toFixed(1)],["Wage tier used",esc(s.label)],["Wage + employee costs / hr",rate$(n(s.wage)*(1+n(v.empCostPct)/100))],["Benefits / hr",rate$(n(s.benefits))]];
+    if(mHrs>0){
+      out.rows.push(["Maintenance hours a month",mHrs.toFixed(1)],["Maintenance charge / hr",rate$(n(v.maintRate))]);
+      if(n(v.maintRate)<=0) out.flags.push(["bad","Maintenance hours have no charge per hour yet."]);
+      else if(n(v.maintWage)<=0) out.flags.push(["warn","Maintenance wage is $0. Add it in Service rules or on this line."]);
+      else { const mm=marginOf(n(v.maintRate),mCostHr); if(mm<minM) out.flags.push(["warn","Maintenance hours are at "+pct(mm)+" margin."]); }
+    }
+    out.byTier=sched.map(row=>({label:row.label, cost:costAt(row), margin:marginOf(rate,costAt(row))}));
+  }
+  else if(t==="post"){
+    const types=R.laborTypes||[]; const lt=types[Math.min(n(v.laborType),types.length-1)]||{empCostPct:0,label:""};
+    const hrs=n(v.crew)*n(v.hoursEach)*Math.max(1,n(v.days));
+    const labor=n(v.payRate)*(1+n(lt.empCostPct)/100);
+    const costHr=labor+n(v.suppliesPerHour)+ex.perHour, fixed=n(v.suppliesFlat)+ex.perJob+ex.perMonth, cost=costHr*hrs+fixed;
+    const rate = v.method==="rate" ? n(v.rate) : (hrs>0?methodPrice(v,cost)/hrs:0);
+    Object.assign(out,{hours:hrs, costHr:hrs>0?cost/hrs:costHr, rate, sales:rate*hrs, cost, unit:"per hour, per person", period:"job"});
+    out.tiers=R.tiers||[];
+    out.rows=[["Total hours (people × hours × days)",hrs.toFixed(1)],["Crew type",esc(lt.label)],["Labor + employee costs / hr",rate$(labor)],["Supplies",money(n(v.suppliesPerHour)*hrs+n(v.suppliesFlat))]];
+  }
+  else if(t==="rm"){
+    const hrs=n(v.hours), mat=n(v.materials), matSale=mat*(1+n(v.materialsMarkupPct)/100);
+    const fixed=ex.perHour*hrs+ex.perJob+ex.perMonth, laborCost=n(v.techCostPerHour)*hrs, cost=laborCost+mat+fixed;
+    const rate = v.method==="rate" ? n(v.rate) : (hrs>0?(methodPrice(v,cost)-matSale)/hrs:0);
+    Object.assign(out,{hours:hrs, costHr:hrs>0?(laborCost+fixed)/hrs:0, rate, sales:rate*hrs+matSale, cost, unit:"per hour", period:"job"});
+    out.rows=[["Hours",hrs.toFixed(1)],["Tech cost",money(laborCost)],["Materials (cost → charged)",money(mat)+" → "+money(matSale)]];
+    if(n(v.techCostPerHour)<=0) out.flags.push(["warn","Tech cost per hour is $0, so profit is overstated. Set it in Service rules."]);
+  }
+  else if(t==="labor"){
+    const hrs=n(v.hours)*n(v.people||1)*WEEKS;
+    const costHr=n(v.payRate)*(1+n(v.empCostPct)/100)+ex.perHour, fixed=ex.perMonth+ex.perJob;
+    const rate = v.method==="stack" ? priceAt(costHr,n(v.targetMargin))*(1+n(v.extraMarkupPct)/100) : v.method==="rate" ? n(v.rate) : methodPrice(v,costHr);
+    const cost=costHr*hrs+fixed;
+    Object.assign(out,{hours:hrs, costHr, rate, sales:rate*hrs, cost, unit:"per hour", period:"month"});
+    out.rows=[["Hours a month (all people)",hrs.toFixed(1)],["Pay + employee costs / hr",rate$(costHr)]];
+  }
+  else {
+    const q=n(v.qty), cost=q*n(v.unitCost), sales=q*n(v.unitPrice);
+    Object.assign(out,{hours:0, rate:n(v.unitPrice), sales, cost, unit:"each", period:v.recurring==="month"?"month":"job"});
+    out.recurring = v.recurring==="month";
+  }
+  out.gp=out.sales-out.cost; out.gpPct=marginOf(out.sales,out.cost);
+  out.markupPct = out.cost>0 ? (out.sales-out.cost)/out.cost*100 : 0;
+  out.overhead=out.sales*n(v.overheadPct)/100; out.net=out.gp-out.overhead;
+  out.netPct=out.sales>0?out.net/out.sales*100:0;
+  if(t!=="custom" && t!=="rm" && out.hours>0){ out.breakEven=out.costHr; out.minRate=priceAt(out.costHr,minM); }
+  out.belowMin=false;
+  if(t!=="custom"){
+    if(out.sales<=0) out.flags.unshift(["bad","No sales amount yet. Enter hours and a rate."]);
+    else if(out.gpPct<0){ out.flags.unshift(["bad","This loses money before overhead."]); out.belowMin=true; }
+    else if(out.gpPct<minM-0.05){ out.flags.unshift(["bad","Below the "+pct(minM)+" minimum margin. Needs approval."]); out.belowMin=true; }
+    else if(out.net<0) out.flags.unshift(["warn","Covers job costs but not its share of overhead."]);
+    else if(!out.flags.length) out.flags.unshift(["ok","Meets the minimum margin and covers overhead."]);
+  }
+  return out;
+}
+
+/* ---------- fields ---------- */
+function num(key,label,unit){return {k:"num",key,label,unit};}
+function sel(key,label,opts){return {k:"sel",key,label,opts};}
+function seg(key,label,opts,wide){return {k:"seg",key,label,opts,wide};}
+function head(label){return {k:"head",label};}
+function priceFields(v,opts){
+  const f=[seg("method","How to price",opts.map(o=>[o,METHOD_NAMES[o]]),true)];
+  if(v.method==="margin") f.push(num("targetMargin","Target margin","%"));
+  if(v.method==="markupPct") f.push(num("markupPct","Markup on cost","%"));
+  if(v.method==="rate") f.push(num("rate","Charge / hr","$"));
+  if(v.method==="markup") f.push(num("markup","Add per hour","$"));
+  if(v.method==="stack") f.push(num("targetMargin","Margin","%"),num("extraMarkupPct","Extra markup","%"));
+  f.push(num("minMargin","Minimum margin","%"),num("overheadPct","Overhead share","%"));
+  return f;
+}
+const FIELDS = {
+  steady: v => [
+    seg("supplies","Supplies",[["ours","We supply"],["customer","Customer supplies"]]),
+    num("hours", v.hoursUnit==="week"?"Hours per week":"Hours per month"),
+    seg("hoursUnit","Hours are",[["week","Weekly"],["month","Monthly"]]),
+    num("payRate","Pay rate / hr","$"), num("empCostPct","Employee costs","%"),
+    v.supplies==="ours"?num("suppliesPerHour","Supplies / hr","$"):null,
+    ...priceFields(v,["margin","markupPct","rate"])
+  ],
+  pw: v => [
+    num("hours","Cleaning hours per week"),
+    sel("tier","Price at wage tier",(rules.pw.schedule||[]).map((s,i)=>[i,s.label])),
+    num("empCostPct","Employee costs","%"), num("suppliesPerHour","Supplies / hr","$"),
+    ...priceFields(v,["margin","markupPct","markup","rate"]),
+    head("Maintenance hours (optional)"),
+    num("maintHours","Maintenance hrs / week"), num("maintWage","Maintenance wage / hr","$"),
+    num("maintBenefits","Maint. benefits / hr","$"), num("maintRate","Maintenance charge / hr","$")
+  ],
+  post: v => [
+    num("crew","People in crew"), num("hoursEach","Hours each per day"), num("days","Days"),
+    sel("laborType","Crew type",(rules.post.laborTypes||[]).map((s,i)=>[i,s.label+" ("+s.empCostPct+"%)"])),
+    num("payRate","Pay rate / hr","$"), num("suppliesPerHour","Supplies / hr","$"), num("suppliesFlat","Supplies, flat","$"),
+    ...priceFields(v,["margin","markupPct","rate"])
+  ],
+  rm: v => [
+    num("hours","Billable hours"), num("techCostPerHour","Tech cost / hr","$"),
+    num("materials","Materials cost","$"), num("materialsMarkupPct","Materials markup","%"),
+    ...priceFields(v,["rate","margin","markupPct"])
+  ],
+  labor: v => [
+    num("people","Number of laborers"), num("hours","Hours per week each"),
+    num("payRate","Pay rate / hr","$"), num("empCostPct","Employee costs","%"),
+    ...priceFields(v,["stack","margin","markupPct","rate"])
+  ],
+  custom: v => [
+    seg("recurring","Charged",[["month","Monthly"],["job","One time"]],true),
+    num("qty","Quantity"), num("unitCost","Our cost each","$"), num("unitPrice","Charge each","$"),
+    num("overheadPct","Overhead share","%")
+  ]
+};
+function fmtVal(f,x){ return f.unit==="$"?rate$(n(x)):f.unit==="%"?pct(n(x)):String(n(x)); }
+function changesOf(line){
+  if(line.type==="custom") return [];
+  const d=lineDefaults(line.type,quoteCust()), out=[];
+  if(line.v.method!==d.method) out.push({label:"How to price", from:METHOD_NAMES[d.method], to:METHOD_NAMES[line.v.method]});
+  FIELDS[line.type](line.v).filter(f=>f&&f.k==="num"&&RULE_KEYS.includes(f.key)).forEach(f=>{
+    const methodField={rate:"rate",markupPct:"markupPct",markup:"markup"}[f.key];
+    if(methodField && d.method!==methodField && line.v.method===methodField) return; // counted as method change
+    if(n(line.v[f.key])!==n(d[f.key])) out.push({key:f.key,label:f.label, from:fmtVal(f,d[f.key]), to:fmtVal(f,line.v[f.key])});
+  });
+  return out;
+}
+function isChanged(line,key){
+  if(line.type==="custom"||!RULE_KEYS.includes(key)) return false;
+  const d=lineDefaults(line.type,quoteCust());
+  if(key==="rate"&&d.method!=="rate") return false;
+  if(key==="markupPct"&&d.method!=="markupPct") return false;
+  if(key==="markup"&&d.method!=="markup") return false;
+  return (key in d) && n(line.v[key])!==n(d[key]);
+}
+
+/* ---------- build view ---------- */
+function canEditQuote(){
+  if(!canBuild()) return false;
+  if(["Sent","Won","Lost"].includes(quote.status)) return false;
+  if(quote.status==="In review" && !canApprove()) return false;
+  return true;
+}
+function renderInputs(line){
+  const ro=!canEditQuote();
+  return FIELDS[line.type](line.v).filter(Boolean).map(f=>{
+    if(f.k==="head") return `<div class="wide" style="margin-top:6px;font-weight:700;font-size:.9rem">${esc(f.label)}</div>`;
+    if(f.k==="num") return `<label class="f"><span>${esc(f.label)}${f.unit?` <small>${f.unit}</small>`:""}</span><input type="number" step="any" inputmode="decimal" data-line="${line.id}" data-key="${f.key}" value="${esc(line.v[f.key])}" class="${isChanged(line,f.key)?"changed":""}" ${ro?"disabled":""}></label>`;
+    if(f.k==="sel") return `<label class="f"><span>${esc(f.label)}</span><select data-line="${line.id}" data-key="${f.key}" ${ro?"disabled":""}>${f.opts.map(o=>`<option value="${o[0]}" ${String(line.v[f.key])===String(o[0])?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+    return `<div class="${f.wide?"wide":""}"><div style="font-size:.85rem;color:var(--muted);margin-bottom:4px">${esc(f.label)}</div><div class="seg" role="group">${f.opts.map(o=>`<button type="button" data-line="${line.id}" data-seg="${f.key}" data-val="${o[0]}" aria-pressed="${String(line.v[f.key])===o[0]}" ${ro?"disabled":""}>${esc(o[1])}</button>`).join("")}</div></div>`;
+  }).join("");
+}
+function meterHTML(r){
+  const pts=[r.rate,r.breakEven,r.minRate,...r.tiers.map(t=>n(t.rate))].filter(x=>isFinite(x)&&x>0);
+  if(pts.length<2||!r.minRate) return "";
+  let lo=Math.min(...pts), hi=Math.max(...pts); const pad=(hi-lo)*0.12||2; lo=Math.max(0,lo-pad); hi=hi+pad;
+  const P=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
+  let h=`<div class="meter" aria-hidden="true"><div class="zone z-min" style="left:${P(r.breakEven)}%;right:0"></div><div class="zone z-ok" style="left:${P(r.minRate)}%;right:0"></div>`;
+  r.tiers.forEach((t,i)=>{h+=`<div class="tick${["",' low',' lower'][i%3]}" style="left:${P(n(t.rate))}%"><em>${esc(t.label)}</em></div>`;});
+  h+=`<div class="pin" style="left:${P(r.rate)}%"><i>${rate$(r.rate)}</i></div></div>`;
+  h+=`<div class="legend"><span class="l1">Loses money</span><span class="l2">Under minimum margin</span><span class="l3">Minimum margin or better</span>${r.tiers.length?"<span>Marks: market rates</span>":""}</div>`;
+  return h;
+}
+function renderResults(line){
+  const r=calc(line), per=r.period==="month"?"a month":"for the job";
+  let h=`<div class="bigrate"><b class="num">${rate$(r.rate)}</b><span>${esc(r.unit)}</span></div>`;
+  h+=meterHTML(r);
+  if(r.tiers.length && line.v.method==="rate" && canEditQuote()){
+    h+=`<div style="font-size:.8rem;color:var(--muted)">Use a market rate:</div><div class="tiers">${r.tiers.map((t,i)=>`<button type="button" data-line="${line.id}" data-tier="${i}">${esc(t.label)} ${rate$(n(t.rate))}</button>`).join("")}</div>`;
+  }
+  h+=`<table class="kv" style="margin-top:10px">`;
+  r.rows.forEach(x=>{h+=`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`;});
+  h+=`<tr><td>Sales amount ${per}</td><td><b>${money(r.sales)}</b></td></tr><tr><td>Job costs</td><td>${money(r.cost)}</td></tr>`;
+  h+=`<tr><td>Gross profit</td><td>${money(r.gp)}</td></tr><tr><td>Margin · Markup</td><td>${pct(r.gpPct)} · ${pct(r.markupPct)}</td></tr>`;
+  h+=`<tr><td>Overhead share (${pct(n(line.v.overheadPct))})</td><td>${money(-r.overhead)}</td></tr>`;
+  h+=`<tr class="tot"><td>Profit after overhead</td><td>${money(r.net)} (${pct(r.netPct)})</td></tr></table>`;
+  if(r.byTier){
+    h+=`<table class="mini"><tr><th>As the worker stays longer</th><th>Cost / hr</th><th>Margin at ${rate$(r.rate)}</th></tr>`;
+    r.byTier.forEach(b=>{const c=b.margin<0?"bad":b.margin<r.minMargin?"warn":"";h+=`<tr><td>${esc(b.label)}</td><td>${rate$(b.cost)}</td><td class="${c}">${pct(b.margin)}</td></tr>`;});
+    h+=`</table>`;
+  }
+  r.flags.forEach(f=>{h+=`<div class="flag ${f[0]}">${esc(f[1])}</div>`;});
+  return h;
+}
+function ruleStrip(line){
+  if(line.type==="custom") return "";
+  const cust=quoteCust(), cr=custRuleFor(cust,line.type), ch=changesOf(line);
+  let h = cr ? `Using <b>customer rule</b> for ${esc(cust.name)}: ${esc(ruleText(cr))}` : `Using <b>service rule</b>: ${esc(rules[line.type].name)}`;
+  if(ch.length) h+=`<div style="margin-top:4px;color:var(--warn)"><b style="color:var(--warn)">Changed for this job:</b> ${ch.map(c=>esc(c.label)+" "+esc(c.from)+" → "+esc(c.to)).join(" · ")}</div>`;
+  return h;
+}
+function chChip(line){ const ch=changesOf(line); return ch.length?`<span class="chip warn">${ch.length} change${ch.length>1?"s":""} from rules</span>`:""; }
+function renderLine(line){
+  const ro=!canEditQuote();
+  return `<article class="line" id="L-${line.id}">
+    <div class="line-head">
+      <span class="chip">${esc(TYPES[line.type].short)}</span>
+      <input type="text" aria-label="Line name" data-line="${line.id}" data-name="1" value="${esc(line.name)}" ${ro?"disabled":""}>
+      <span id="CH-${line.id}">${chChip(line)}</span>
+      ${ro?"":`<span class="sp">
+        ${line.type==="custom"?"":`<button class="btn small" data-act="reset" data-line="${line.id}">Back to rules</button>`}
+        <button class="btn small" data-act="dup" data-line="${line.id}">Copy</button>
+        <button class="btn small" data-act="del" data-line="${line.id}">Remove</button></span>`}
+    </div>
+    ${line.type==="custom"?"":`<div class="line-rule" id="RS-${line.id}">${ruleStrip(line)}</div>`}
+    <div class="line-body">
+      <div class="inputs" id="I-${line.id}">${renderInputs(line)}</div>
+      <div class="results" id="R-${line.id}">${renderResults(line)}</div>
+    </div>
+  </article>`;
+}
+function renderLines(){
+  $("#lines").innerHTML = quote.lines.length ? quote.lines.map(renderLine).join("") : `<div class="empty">Add the first service below to start the price.</div>`;
+  $("#addrow").innerHTML = canEditQuote() ? Object.keys(TYPES).map(t=>`<button class="btn" data-add="${t}">+ ${esc(TYPES[t].short)}</button>`).join("") : "";
+}
+function renderCustBox(){
+  const c=quoteCust(), box=$("#custBox");
+  if(!c){
+    box.innerHTML = quote.client ? `<div class="panel custbox" style="border-left-color:var(--line)"><span class="hint" style="margin:0">No rules saved for this customer. Service rules are used.</span>${isAdmin()?` <button class="btn small" id="mkCust">Add rules for this customer</button>`:""}</div>` : "";
+    return;
+  }
+  const rs=(c.rules||[]).map(r=>`<span class="chip">${esc(svcLabel(r.service))}: ${esc(ruleText(r))}</span>`).join("") || `<span class="hint">No pricing rules, note only.</span>`;
+  box.innerHTML=`<div class="panel custbox"><h3>Customer rules: ${esc(c.name)}</h3>${rs}
+    ${c.note?`<p class="hint" style="margin:6px 0 0">${esc(c.note)}</p>`:""}
+    <p class="hint" style="margin:6px 0 0">Set by ${esc(nameOf(c.updatedBy))}${c.updated?" · "+esc(when(c.updated)):""}</p>
+    ${canEditQuote()&&quote.lines.length?`<button class="btn small" id="applyCust" style="margin-top:8px">Apply these rules to every line</button>`:""}</div>`;
+}
+function sig(q){ return JSON.stringify((q.lines||[]).map(l=>[l.type,l.v])); }
+function quoteState(){
+  const T={m:{s:0,c:0,o:0},j:{s:0,c:0,o:0},changes:0,below:0};
+  quote.lines.forEach(l=>{ const r=calc(l); const b=r.recurring?T.m:T.j; b.s+=r.sales;b.c+=r.cost;b.o+=r.overhead;
+    if(r.belowMin)T.below++; T.changes+=changesOf(l).length; });
+  T.needsApproval = team.approvalMode==="always" ? true : team.approvalMode==="never" ? false : (T.changes>0||T.below>0);
+  return T;
+}
+function renderSummary(){
+  const T=quoteState();
+  const block=(title,b,per)=>{const gp=b.s-b.c, net=gp-b.o;return `<div class="panel"><h2>${title}</h2><div class="total num">${money(b.s)}</div><div class="sub">${per}</div><table class="kv"><tr><td>Gross profit</td><td>${money(gp)} (${pct(marginOf(b.s,b.c))})</td></tr><tr><td>Overhead share</td><td>${money(-b.o)}</td></tr><tr class="tot"><td>Profit after overhead</td><td>${money(net)}</td></tr></table></div>`;};
+  const st=quote.status, changedAfter = st==="Approved" && quote.approvedSig && quote.approvedSig!==sig(quote);
+  let h=`<div class="panel"><div class="statusbig"><span class="chip ${STATUS_CHIP[st]||""}" style="font-size:.9rem">${esc(st)}</span>
+     ${quote.reviewerId&&st==="In review"?`<span class="hint" style="margin:0">with ${esc(nameOf(quote.reviewerId))}</span>`:""}</div>`;
+  if(T.changes) h+=`<div class="flag warn" style="margin-top:0">${T.changes} number${T.changes>1?"s":""} changed from the rules.</div>`;
+  if(T.below) h+=`<div class="flag bad">${T.below} line${T.below>1?"s":""} under minimum margin.</div>`;
+  if(T.needsApproval && ["Draft","Changes needed"].includes(st)) h+=`<div class="flag info">Needs approval before it's sent.</div>`;
+  if(changedAfter) h+=`<div class="flag warn">Changed after it was approved. Send for review again.</div>`;
+  h+=`<div class="actions" style="margin-top:10px">${actionButtons(T,changedAfter)}</div></div>`;
+  if(T.m.s||!T.j.s) h+=block("Monthly",T.m,"Recurring a month · "+money(T.m.s*12)+" a year");
+  if(T.j.s) h+=block("One time",T.j,"Post, deep, repairs and other one-time work");
+  h+=`<div class="panel"><div class="actions"><button class="btn" id="copyQ">Copy summary</button><button class="btn" id="newQ">Start new</button></div></div>`;
+  if((quote.log||[]).length){
+    h+=`<div class="panel"><h2 style="font-size:1rem">History</h2><ul class="log">${quote.log.slice().reverse().map(l=>`<li><b>${esc(nameOf(l.by))}</b> ${esc(l.action)}<small>${esc(when(l.at))}</small>${l.note?`<q>${esc(l.note)}</q>`:""}</li>`).join("")}</ul></div>`;
+  }
+  $("#summary").innerHTML=h;
+}
+function actionButtons(T,changedAfter){
+  if(!canBuild()) return `<span class="hint" style="margin:0">View only.</span>`;
+  const st=quote.status, b=[], save=`<button class="btn" data-qa="save">Save</button>`;
+  if(st==="Draft"||st==="Changes needed"){
+    b.push(save);
+    if(T.needsApproval){ b.push(`<button class="btn primary" data-qa="review">Send for review</button>`); if(canApprove()) b.push(`<button class="btn good" data-qa="approve">Approve</button>`); }
+    else b.push(`<button class="btn primary" data-qa="sent">Mark as sent</button>`);
+  } else if(st==="In review"){
+    if(canApprove()) b.push(save,`<button class="btn good" data-qa="approve">Approve</button>`,`<button class="btn warnb" data-qa="changes">Send back</button>`);
+    else b.push(`<span class="hint" style="margin:0">Waiting for review. Numbers are locked until it's approved or sent back.</span>`);
+  } else if(st==="Approved"){
+    b.push(save);
+    b.push(changedAfter?`<button class="btn primary" data-qa="review">Send for review</button>`:`<button class="btn primary" data-qa="sent">Mark as sent</button>`);
+  } else if(st==="Sent"){
+    b.push(`<button class="btn good" data-qa="won">Won</button>`,`<button class="btn" data-qa="lost">Lost</button>`);
+    if(canApprove()) b.push(`<button class="btn small" data-qa="reopen">Reopen</button>`);
+  } else if(canApprove()) b.push(`<button class="btn small" data-qa="reopen">Reopen</button>`);
+  return b.join("");
+}
+function refreshLine(id){
+  const l=quote.lines.find(x=>x.id===id); if(!l)return;
+  $("#R-"+id).innerHTML=renderResults(l);
+  const rs=$("#RS-"+id); if(rs) rs.innerHTML=ruleStrip(l);
+  $("#CH-"+id).innerHTML=chChip(l);
+  renderSummary();
+}
+function refreshInputs(id){ const l=quote.lines.find(x=>x.id===id); if(l) $("#I-"+id).innerHTML=renderInputs(l); }
+function titleText(){ return quote.client||quote.property ? (quote.client||"")+(quote.client&&quote.property?", ":"")+(quote.property||"") : "New price"; }
+function renderBuild(){
+  $("#qTitle").textContent=titleText();
+  $("#qClient").value=quote.client||""; $("#qProperty").value=quote.property||""; $("#qNotes").value=quote.notes||"";
+  ["qClient","qProperty","qNotes"].forEach(i=>$("#"+i).disabled=!canEditQuote());
+  $("#custList").innerHTML=customers.map(c=>`<option value="${esc(c.name)}"></option>`).join("");
+  renderCustBox(); renderLines(); renderSummary();
+}
+function reapply(line,cust){
+  const d=lineDefaults(line.type,cust);
+  JOB_KEYS.forEach(k=>{ if(k in line.v) d[k]=line.v[k]; });
+  line.v=d;
+}
+function setCustomer(){
+  const found=customerByName(quote.client), newId=found?found.id:null;
+  if(newId===quote.customerId){ renderCustBox(); return; }
+  const untouched=quote.lines.filter(l=>changesOf(l).length===0);
+  quote.customerId=newId;
+  untouched.forEach(l=>reapply(l,found));
+  renderCustBox(); renderLines(); renderSummary();
+  if(found && untouched.length) toast("Loaded rules for "+found.name);
+}
+function addLine(type){
+  const count=quote.lines.filter(l=>l.type===type).length+1;
+  quote.lines.push({id:uid("l"), type, name:TYPES[type].short+(count>1?" "+count:""), v:lineDefaults(type,quoteCust())});
+  renderLines(); renderSummary();
+  const el=document.getElementById("L-"+quote.lines[quote.lines.length-1].id); if(el) el.scrollIntoView({block:"nearest"});
+}
+
+/* ---------- workflow ---------- */
+function logIt(action,note){ quote.log=quote.log||[]; quote.log.push({at:new Date().toISOString(), by:ME.id, action, note:note||""}); }
+function openAct(title,bodyHTML,goLabel,onGo){
+  $("#actTitle").textContent=title; $("#actBody").innerHTML=bodyHTML; $("#actGo").textContent=goLabel;
+  $("#actGo").onclick=()=>{ if(onGo()!==false) $("#actDlg").close(); };
+  $("#actDlg").showModal();
+}
+function reviewerOptions(){
+  const ids=reviewers().filter(id=>id!==ME.id);
+  if(!ids.length) return `<p class="hint">No other managers are set up yet, so any Manager or Admin can review it. Add managers on the Team tab.</p>`;
+  const def=team.defaultReviewer&&ids.includes(team.defaultReviewer)?team.defaultReviewer:ids[0];
+  return `<label class="f"><span>Who should review it?</span><select id="actRev">${ids.map(id=>`<option value="${esc(id)}" ${id===def?"selected":""}>${esc(nameOf(id))} (${esc(team.members[id].role)})</option>`).join("")}</select></label>`;
+}
+function changeSummaryHTML(){
+  const items=[];
+  quote.lines.forEach(l=>{ changesOf(l).forEach(c=>items.push(esc(l.name)+": "+esc(c.label)+" "+esc(c.from)+" → "+esc(c.to))); const r=calc(l); if(r.belowMin) items.push(esc(l.name)+": margin "+pct(r.gpPct)+", minimum is "+pct(r.minMargin)); });
+  return items.length?`<p class="hint" style="margin-bottom:4px">What's different from the rules:</p><ul style="margin:0 0 12px;padding-left:18px;font-size:.9rem">${items.map(i=>`<li>${i}</li>`).join("")}</ul>`:`<p class="hint">Everything follows the rules.</p>`;
+}
+function doAction(a){
+  if(a==="save") return saveCurrent("Price saved");
+  if(a==="review"){
+    if(!quote.client){ toast("Add the customer first"); return; }
+    openAct("Send for review", changeSummaryHTML()+reviewerOptions()+`<label class="f" style="margin-top:10px"><span>Note for the reviewer</span><textarea id="actNote" placeholder="Why these numbers"></textarea></label>`,"Send for review",()=>{
+      const rv=$("#actRev"); quote.reviewerId=rv?rv.value:null; quote.status="In review";
+      logIt("sent it for review"+(quote.reviewerId?" to "+nameOf(quote.reviewerId):""), $("#actNote").value.trim());
+      saveCurrent("Sent for review"); renderBuild();
+    }); return;
+  }
+  if(a==="approve"){
+    openAct("Approve this price", changeSummaryHTML()+`<label class="f"><span>Note (optional)</span><textarea id="actNote"></textarea></label>`,"Approve",()=>{
+      quote.status="Approved"; quote.approvedBy=ME.id; quote.approvedSig=sig(quote);
+      logIt("approved it", $("#actNote").value.trim()); saveCurrent("Approved"); renderBuild();
+    }); return;
+  }
+  if(a==="changes"){
+    openAct("Send back for changes",`<label class="f"><span>What needs to change?</span><textarea id="actNote" placeholder="Required"></textarea></label>`,"Send back",()=>{
+      const note=$("#actNote").value.trim(); if(!note){ toast("Add a note so they know what to fix"); return false; }
+      quote.status="Changes needed"; logIt("sent it back", note); saveCurrent("Sent back"); renderBuild();
+    }); return;
+  }
+  const simple={sent:["Sent","marked it as sent to the customer","Marked as sent"],won:["Won","marked it won","Marked won"],lost:["Lost","marked it lost","Marked lost"],reopen:["Draft","reopened it","Reopened"]};
+  if(simple[a]){ quote.status=simple[a][0]; if(a==="reopen") quote.approvedSig=null; logIt(simple[a][1]); saveCurrent(simple[a][2]); renderBuild(); }
+}
+function saveCurrent(msg){
+  if(!quote.lines.length){ toast("Add at least one service first"); return; }
+  if(!quote.createdBy||quote.createdBy==="local") quote.createdBy=ME.id;
+  if(!(quote.log||[]).some(l=>l.action==="created it")) quote.log.unshift({at:quote.created||new Date().toISOString(), by:quote.createdBy, action:"created it", note:""});
+  quote.updated=new Date().toISOString(); quote.updatedBy=ME.id;
+  store.saveQuote(clone(quote), msg);
+  renderSummary();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.cr!==undefined && custDraft && t.tagName==="INPUT"){ const r=custDraft.rules[+t.dataset.cr]; r[t.dataset.f]= t.dataset.f==="minMargin" ? (t.value===""?"":n(t.value)) : n(t.value); if(t.dataset.f==="value") updateCustHint(+t.dataset.cr); return; }
+  if(t.dataset.line && t.dataset.key && t.tagName==="INPUT"){ const l=quote.lines.find(x=>x.id===t.dataset.line); if(!l)return; l.v[t.dataset.key]=t.value; t.classList.toggle("changed",isChanged(l,t.dataset.key)); refreshLine(l.id); }
+  else if(t.dataset.line && t.dataset.name){ const l=quote.lines.find(x=>x.id===t.dataset.line); if(l) l.name=t.value; }
+  else if(t.id==="qClient"){ quote.client=t.value; $("#qTitle").textContent=titleText(); setCustomer(); }
+  else if(t.id==="qProperty"||t.id==="qNotes"){ quote[t.id==="qProperty"?"property":"notes"]=t.value; $("#qTitle").textContent=titleText(); }
+  else if(t.id==="qSearch") renderSaved();
+  else if(t.id==="cSearch") renderCustomers();
+  else if(t.id==="memSearch") memberSearch(t.value);
+  else if(t.dataset.rpath!==undefined && t.tagName==="INPUT"){ setPath(rulesDraft,t.dataset.rpath,t.type==="number"?n(t.value):t.value); rulesDirty(); }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.cr!==undefined && t.tagName==="SELECT" && custDraft){ custDraft.rules[+t.dataset.cr][t.dataset.f]=t.value; renderCustRules(); return; }
+  if(t.tagName==="SELECT" && t.dataset.line && t.dataset.key){ const l=quote.lines.find(x=>x.id===t.dataset.line); l.v[t.dataset.key]=Number(t.value); refreshLine(l.id); }
+  if(t.id==="qFilter") renderSaved();
+  if(t.tagName==="SELECT" && t.dataset.rpath!==undefined){ setPath(rulesDraft,t.dataset.rpath,t.value); rulesDirty(); }
+  if(t.dataset.role){ const m=clone(team.members); m[t.dataset.role]=Object.assign({},m[t.dataset.role],{role:t.value}); store.saveTeam(Object.assign({},team,{members:m})); }
+  if(t.id==="apMode") store.saveTeam(Object.assign({},team,{approvalMode:t.value}));
+  if(t.id==="apRev") store.saveTeam(Object.assign({},team,{defaultReviewer:t.value||null}));
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.view){ showView(b.dataset.view); return; }
+  if(b.dataset.close){ $("#"+b.dataset.close).close(); return; }
+  if(b.dataset.add){ addLine(b.dataset.add); return; }
+  if(b.dataset.qa){ doAction(b.dataset.qa); return; }
+  if(b.dataset.seg){ const l=quote.lines.find(x=>x.id===b.dataset.line); const old=l.v[b.dataset.seg];
+    if(b.dataset.seg==="method" && b.dataset.val==="rate" && old!=="rate"){ const cur=calc(l); l.v.rate=Math.round(cur.rate*100)/100; }
+    if(b.dataset.seg==="method" && b.dataset.val==="markupPct" && old!=="markupPct"){ const cur=calc(l); l.v.markupPct=Math.round(cur.markupPct*10)/10; }
+    l.v[b.dataset.seg]=b.dataset.val;
+    refreshInputs(l.id); refreshLine(l.id); return; }
+  if(b.dataset.tier!==undefined && b.dataset.line){ const l=quote.lines.find(x=>x.id===b.dataset.line); const tr=calc(l).tiers[+b.dataset.tier]; l.v.rate=Math.round(n(tr.rate)*100)/100; refreshInputs(l.id); refreshLine(l.id); return; }
+  if(b.dataset.act){ const i=quote.lines.findIndex(x=>x.id===b.dataset.line); if(i<0)return; const l=quote.lines[i];
+    if(b.dataset.act==="del") quote.lines.splice(i,1);
+    if(b.dataset.act==="dup"){ const c=clone(l); c.id=uid("l"); c.name=l.name+" (copy)"; quote.lines.splice(i+1,0,c); }
+    if(b.dataset.act==="reset") reapply(l,quoteCust());
+    renderLines(); renderSummary(); return; }
+  if(b.id==="applyCust"){ quote.lines.forEach(l=>{ if(l.type!=="custom") reapply(l,quoteCust()); }); renderLines(); renderSummary(); toast("Customer rules applied"); return; }
+  if(b.id==="mkCust"){ openCustomer(null, quote.client); return; }
+  if(b.id==="copyQ"){ $("#copyText").value=summaryText(); $("#copyDlg").showModal(); return; }
+  if(b.id==="newQ"){ if(quote.lines.length && !confirm("Start a new price? Unsaved changes to this one will be lost.")) return; quote=newQuote(); renderBuild(); return; }
+  if(b.id==="copyBtn"){ const ta=$("#copyText"); ta.select(); let ok=false; try{ok=document.execCommand("copy");}catch(_){}
+    if(!ok&&navigator.clipboard) navigator.clipboard.writeText(ta.value).then(()=>toast("Copied"),()=>toast("Select the text and copy it")); else toast(ok?"Copied":"Select the text and copy it"); return; }
+  if(b.dataset.open){ const q=quotes.find(x=>x.id===b.dataset.open); if(q){ quote=clone(q); quote.log=quote.log||[]; quote.lines=quote.lines||[]; quote.lines.forEach(fillMissing); showView("build"); } return; }
+  if(b.dataset.copyq){ const q=quotes.find(x=>x.id===b.dataset.copyq); if(q){ quote=clone(q); Object.assign(quote,{id:uid("q"),status:"Draft",log:[],reviewerId:null,approvedSig:null,approvedBy:null,createdBy:ME.id,created:new Date().toISOString(),property:(q.property||"")+" (copy)"}); quote.lines=quote.lines||[]; quote.lines.forEach(fillMissing); showView("build"); toast("Copied. Save to keep it."); } return; }
+  if(b.dataset.delq){ const q=quotes.find(x=>x.id===b.dataset.delq); if(q && confirm("Delete the saved price for "+(q.client||"this customer")+"? This can't be undone.")) store.deleteQuote(q.id); return; }
+  if(b.id==="addCust"){ openCustomer(null,""); return; }
+  if(b.dataset.editc){ openCustomer(b.dataset.editc); return; }
+  if(b.id==="cAddRule"){ custDraft.rules.push({service:"all",method:"markupPct",value:20,minMargin:""}); renderCustRules(); return; }
+  if(b.dataset.cdel!==undefined){ custDraft.rules.splice(+b.dataset.cdel,1); renderCustRules(); return; }
+  if(b.id==="cSave"){ saveCustomer(); return; }
+  if(b.id==="cDelete"){ if(custDraft.id && confirm("Delete rules for "+(custDraft.name||"this customer")+"? Saved prices are not changed.")){ store.deleteCustomer(custDraft.id); $("#custDlg").close(); } return; }
+  if(b.dataset.addmem){ const m=clone(team.members||{}); if(!m[b.dataset.addmem]) m[b.dataset.addmem]={role:"Estimator"}; store.saveTeam(Object.assign({},team,{members:m})); return; }
+  if(b.dataset.rmmem){ if(confirm("Remove "+nameOf(b.dataset.rmmem)+" from the team list? Their access to the app stays until you change it in the Share menu.")){ const m=clone(team.members); delete m[b.dataset.rmmem]; store.saveTeam(Object.assign({},team,{members:m})); } return; }
+  if(b.dataset.radd){ getPath(rulesDraft,b.dataset.radd).push(JSON.parse(b.dataset.tpl)); renderRules(); rulesDirty(); return; }
+  if(b.dataset.rdel){ const [p,i]=b.dataset.rdel.split("|"); getPath(rulesDraft,p).splice(+i,1); renderRules(); rulesDirty(); return; }
+  if(b.id==="rulesSave"){ store.saveRules(rulesDraft); return; }
+  if(b.id==="rulesDiscard"){ rulesDraft=clone(rules); renderRules(); rulesDirty(); return; }
+  if(b.id==="rulesReset"){ if(confirm("Put every service rule back to the starting numbers? You still need to press Save.")){ rulesDraft=clone(START_RULES); renderRules(); rulesDirty(); } return; }
+});
+function summaryText(){
+  const L=[], c=quoteCust();
+  L.push("PRICE: "+(quote.client||"[customer]")+" | "+(quote.property||"[address]"));
+  L.push("Status: "+quote.status+(quote.approvedBy&&quote.status!=="Draft"?" (approved by "+nameOf(quote.approvedBy)+")":""));
+  if(c) L.push("Customer rules: "+(c.rules||[]).map(r=>svcLabel(r.service)+" "+ruleText(r)).join("; "));
+  L.push("");
+  quote.lines.forEach(l=>{ const r=calc(l);
+    L.push(l.name);
+    if(l.type!=="custom") L.push("  Rate: "+rate$(r.rate)+" "+r.unit+(r.hours?" | "+r.hours.toFixed(1)+" hours "+(r.period==="month"?"a month":"total"):""));
+    L.push("  Sales amount: "+money(r.sales)+(r.period==="month"?" a month":" one time"));
+    L.push("  Margin: "+pct(r.gpPct)+" | Markup: "+pct(r.markupPct)+" | After overhead: "+money(r.net));
+    const ch=changesOf(l); if(ch.length) L.push("  Changed from rules: "+ch.map(x=>x.label+" "+x.from+" to "+x.to).join("; "));
+    L.push("");
+  });
+  const T=quoteState();
+  if(T.m.s) L.push("Monthly total: "+money(T.m.s)+" ("+money(T.m.s*12)+" a year)");
+  if(T.j.s) L.push("One-time total: "+money(T.j.s));
+  if(quote.notes) L.push("Notes: "+quote.notes);
+  return L.join("\n");
+}
+
+/* ---------- saved view ---------- */
+function withQuote(q,fn){ const keep=quote; quote=q; try{ return fn(); } finally{ quote=keep; } }
+function quoteInfo(q){
+  const qq=clone(q); qq.lines=qq.lines||[];
+  return withQuote(qq,()=>{ let m=0,j=0,ch=0; qq.lines.forEach(l=>{ try{ fillMissing(l); const r=calc(l); if(r.recurring)m+=r.sales; else j+=r.sales; ch+=changesOf(l).length; }catch(_){} }); return {m,j,ch}; });
+}
+function myReviewList(){ return quotes.filter(q=>q.status==="In review" && canApprove() && (!q.reviewerId || q.reviewerId===ME.id)); }
+function renderSaved(){
+  const s=($("#qSearch").value||"").toLowerCase(), f=$("#qFilter").value;
+  let list=quotes.filter(q=>!s||(String(q.client)+" "+String(q.property)).toLowerCase().includes(s));
+  if(f==="mine-review"){ const mine=myReviewList(); list=list.filter(q=>mine.includes(q)); }
+  else if(f==="review") list=list.filter(q=>q.status==="In review");
+  else if(f==="mine") list=list.filter(q=>q.createdBy===ME.id);
+  else if(f!=="all") list=list.filter(q=>q.status===f);
+  list.sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||"")));
+  if(!list.length){ $("#savedList").innerHTML=`<div class="empty" style="margin:16px">${quotes.length?"No prices match.":"No saved prices yet. Build one and press Save."}</div>`; return; }
+  $("#savedList").innerHTML=list.map(q=>{ const t=quoteInfo(q), cust=customerById(q.customerId), st=q.status||"Draft";
+    return `<div class="qrow">
+    <div><b>${esc(q.client||"No customer")}</b><small>${esc(q.property||"")}</small>${cust?`<span class="chip">Customer rule</span>`:""}${t.ch?`<span class="chip warn">${t.ch} change${t.ch>1?"s":""} from rules</span>`:""}</div>
+    <div class="num">${t.m?money(t.m)+" / mo":""}${t.m&&t.j?"<br>":""}${t.j?money(t.j)+" one time":""}</div>
+    <div><span class="chip ${STATUS_CHIP[st]||""}">${esc(st)}</span>${st==="In review"&&q.reviewerId?`<small>with ${esc(nameOf(q.reviewerId))}</small>`:""}</div>
+    <div><small>By ${esc(nameOf(q.createdBy))}</small><small>${esc(when(q.updated))}</small></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-open="${esc(q.id)}">Open</button>${canBuild()?`<button class="btn small" data-copyq="${esc(q.id)}">Copy</button>`:""}${canApprove()?`<button class="btn small" data-delq="${esc(q.id)}">Delete</button>`:""}</div>
+  </div>`;}).join("");
+}
+function updateBadge(){ const c=myReviewList().length, b=$("#revBadge"); b.hidden=!c; b.textContent=c; }
+
+/* ---------- customers view ---------- */
+let custDraft=null;
+function lockMsg(what){ return `<div class="flag info lockmsg">Only Admins can change ${what}. You can see them here.</div>`; }
+function renderCustomers(){
+  $("#custLock").innerHTML = isAdmin()?"":lockMsg("customer rules");
+  $("#addCust").hidden=!isAdmin();
+  const s=($("#cSearch").value||"").toLowerCase();
+  const list=customers.filter(c=>!s||String(c.name).toLowerCase().includes(s)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  if(!list.length){ $("#custListBox").innerHTML=`<div class="empty" style="margin:16px">${customers.length?"No customers match.":"No customer rules yet."+(isAdmin()?" Add one, for example: all services at 20% markup.":"")}</div>`; return; }
+  $("#custListBox").innerHTML=list.map(c=>`<div class="crow"><div class="crow-top"><div><b>${esc(c.name)}</b>${c.note?`<div class="hint" style="margin:2px 0 0">${esc(c.note)}</div>`:""}</div>
+    ${isAdmin()?`<button class="btn small" data-editc="${esc(c.id)}">Edit</button>`:""}</div>
+    <div style="margin-top:6px">${(c.rules||[]).map(r=>`<span class="chip">${esc(svcLabel(r.service))}: ${esc(ruleText(r))}</span>`).join("")||`<span class="hint">No pricing rules</span>`}</div>
+    <div class="hint" style="margin:4px 0 0">Last changed by ${esc(nameOf(c.updatedBy))} · ${esc(when(c.updated))}</div></div>`).join("");
+}
+function openCustomer(id, presetName){
+  const c=id?customerById(id):null;
+  custDraft = c ? clone(c) : {id:null, name:presetName||"", note:"", rules:[{service:"all",method:"markupPct",value:20,minMargin:""}]};
+  custDraft.rules=custDraft.rules||[];
+  $("#custDlgTitle").textContent = c ? "Edit customer rule" : "New customer rule";
+  $("#cName").value=custDraft.name; $("#cNote").value=custDraft.note||"";
+  $("#cDelete").hidden=!c;
+  renderCustRules(); $("#custDlg").showModal();
+}
+function custHint(r){ return r.method==="markupPct"&&n(r.value)>0 ? `${n(r.value)}% markup = ${pct(marginFromMarkup(n(r.value)))} margin` : r.method==="margin"&&n(r.value)>0&&n(r.value)<100 ? `${pct(n(r.value))} margin = ${markupFromMargin(n(r.value))}% markup` : ""; }
+function updateCustHint(i){ const el=document.getElementById("ch-"+i); if(el) el.textContent=custHint(custDraft.rules[i]); }
+function renderCustRules(){
+  const svcOpts=[["all","All services"],...SVC_KEYS.map(k=>[k,TYPES[k].short])];
+  const mOpts=[["markupPct","Markup % on cost"],["margin","Margin %"],["rate","Set rate $/hr"],["addHr","$/hr over cost (prevailing wage)"]];
+  if(!custDraft.rules.length){ $("#cRules").innerHTML=`<p class="hint">No pricing rules. Add one, or save with just a note.</p>`; return; }
+  $("#cRules").innerHTML=`<table class="rtable"><tr><th>Service</th><th>Price by</th><th>Value</th><th>Min margin %</th><th></th></tr>${custDraft.rules.map((r,i)=>`<tr>
+    <td><select data-cr="${i}" data-f="service">${svcOpts.map(o=>`<option value="${o[0]}" ${r.service===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></td>
+    <td><select data-cr="${i}" data-f="method">${mOpts.map(o=>`<option value="${o[0]}" ${r.method===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></td>
+    <td><input type="number" step="any" data-cr="${i}" data-f="value" value="${esc(r.value)}" style="width:90px"></td>
+    <td><input type="number" step="any" data-cr="${i}" data-f="minMargin" value="${esc(r.minMargin)}" placeholder="Service" style="width:90px"></td>
+    <td><button class="btn small" data-cdel="${i}">Remove</button></td></tr>
+    <tr><td colspan="5" class="hint" style="padding-top:0" id="ch-${i}">${custHint(r)}</td></tr>`).join("")}</table>`;
+}
+function saveCustomer(){
+  const name=$("#cName").value.trim(); if(!name){ toast("Add the customer name"); return; }
+  const dup=customerByName(name); if(dup && dup.id!==custDraft.id){ toast("That customer already has rules. Edit that one instead."); return; }
+  const seen={};
+  for(const r of custDraft.rules){ if(seen[r.service]){ toast("Only one rule per service"); return; } seen[r.service]=1;
+    if(r.method==="addHr"&&r.service!=="pw"){ toast("$/hr over cost only works for Prevailing wage"); return; } }
+  const c={name, note:$("#cNote").value.trim(), rules:custDraft.rules.map(r=>({service:r.service,method:r.method,value:n(r.value),minMargin:r.minMargin===""?"":n(r.minMargin)})), updated:new Date().toISOString(), updatedBy:ME.id};
+  store.saveCustomer(custDraft.id||uid("c"),c); $("#custDlg").close();
+}
+
+/* ---------- service rules view ---------- */
+function getPath(o,p){ return p.split(".").reduce((a,k)=>a[k],o); }
+function setPath(o,p,v){ const ks=p.split("."); const last=ks.pop(); ks.reduce((a,k)=>a[k],o)[last]=v; }
+function rulesDirty(){ const d=JSON.stringify(rulesDraft)!==JSON.stringify(rules); $("#rulesMsg").textContent=d?"You have unsaved changes.":"No changes."; }
+const RO = () => isAdmin()?"":"disabled";
+function rNum(path,label,unit){ return `<label class="f"><span>${esc(label)}${unit?` <small>${unit}</small>`:""}</span><input type="number" step="any" data-rpath="${path}" value="${esc(getPath(rulesDraft,path))}" ${RO()}></label>`; }
+function rText(path,label){ return `<label class="f"><span>${esc(label)}</span><input type="text" data-rpath="${path}" value="${esc(getPath(rulesDraft,path))}" ${RO()}></label>`; }
+function rTable(path,cols,tpl,addLabel){
+  const arr=getPath(rulesDraft,path)||[];
+  let h=`<table class="rtable"><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}<th></th></tr>`;
+  arr.forEach((row,i)=>{ h+=`<tr>${cols.map(c=>{const p=path+"."+i+"."+c[0];
+    if(c[2]==="unit") return `<td><select data-rpath="${p}" ${RO()}>${[["hour","per hour"],["month","per month"],["job","per job"]].map(o=>`<option value="${o[0]}" ${row[c[0]]===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></td>`;
+    return `<td><input type="${c[2]==="text"?"text":"number"}" step="any" data-rpath="${p}" value="${esc(row[c[0]])}" ${RO()}></td>`;}).join("")}<td>${isAdmin()?`<button class="btn small" data-rdel="${path}|${i}">Remove</button>`:""}</td></tr>`; });
+  h+=`</table>`+(isAdmin()?`<button class="btn small" data-radd="${path}" data-tpl='${esc(JSON.stringify(tpl))}'>+ ${esc(addLabel)}</button>`:"");
+  return h;
+}
+const EXTRA_COLS=[["name","What","text"],["amount","Amount $","num"],["unit","Charged","unit"]];
+function svcBox(key,title,hint,fieldsHTML,more){
+  return `<section class="panel rules-svc"><h2 style="margin-bottom:4px">${esc(title)}</h2><p class="hint">${hint}</p><div class="fields">${fieldsHTML}</div>${more||""}
+    <div class="rsub">Extra costs</div><p class="hint">Anything else this service always costs (travel, equipment, tickets).</p>${rTable(key+".extras",EXTRA_COLS,{name:"",amount:0,unit:"hour"},"Add extra cost")}</section>`;
+}
+function renderRules(){
+  const R=rulesDraft;
+  $("#rulesLock").innerHTML=isAdmin()?"":lockMsg("service rules");
+  $("#rulesBar").hidden=!isAdmin();
+  let h="";
+  h+=svcBox("steady",R.steady.name,"Regular buildings we clean every week.",
+    rNum("steady.payRate","Pay rate / hr","$")+rNum("steady.empCostPct","Employee costs","%")+rNum("steady.suppliesPerHour","Supplies / hr","$")+rNum("steady.targetMargin","Target margin","%")+rNum("steady.minMargin","Minimum margin","%")+rNum("steady.overheadPct","Overhead share","%"),
+    `<div class="rsub">Market rates, we supply</div>${rTable("steady.tiersWithSupplies",[["label","Name","text"],["rate","Rate / hr $","num"]],{label:"",rate:0},"Add rate")}
+     <div class="rsub">Market rates, customer supplies</div>${rTable("steady.tiersNoSupplies",[["label","Name","text"],["rate","Rate / hr $","num"]],{label:"",rate:0},"Add rate")}`);
+  h+=svcBox("pw",R.pw.name,"Benefits are added on top of the wage. Employee costs apply to the wage only.",
+    rNum("pw.empCostPct","Employee costs","%")+rNum("pw.suppliesPerHour","Supplies / hr","$")+rNum("pw.targetMargin","Target margin","%")+rNum("pw.minMargin","Minimum margin","%")+rNum("pw.overheadPct","Overhead share","%")+
+    rNum("pw.maintWage","Maintenance wage / hr","$")+rNum("pw.maintBenefits","Maint. benefits / hr","$")+rNum("pw.maintRate","Maintenance charge / hr","$"),
+    `<div class="rsub">Wage schedule</div><div class="fields" style="margin-bottom:6px">${rText("pw.scheduleLabel","Dates this schedule covers")}</div>
+     ${rTable("pw.schedule",[["label","Time worked","text"],["wage","Wage / hr $","num"],["benefits","Benefits / hr $","num"]],{label:"",wage:0,benefits:0},"Add tier")}
+     <div class="rsub">Market add-on over cost</div>${rTable("pw.markupTiers",[["label","Name","text"],["add","Add / hr $","num"]],{label:"",add:0},"Add rate")}`);
+  h+=svcBox("post",R.post.name,"Priced per person per hour. Crew type sets the employee costs.",
+    rNum("post.payRate","Pay rate / hr","$")+rNum("post.suppliesPerHour","Supplies / hr","$")+rNum("post.targetMargin","Target margin","%")+rNum("post.minMargin","Minimum margin","%")+rNum("post.overheadPct","Overhead share","%"),
+    `<div class="rsub">Crew types</div>${rTable("post.laborTypes",[["label","Crew type","text"],["empCostPct","Employee costs %","num"]],{label:"",empCostPct:0},"Add crew type")}
+     <div class="rsub">Market rates</div>${rTable("post.tiers",[["label","Name","text"],["rate","Rate / hr $","num"]],{label:"",rate:0},"Add rate")}`);
+  h+=svcBox("rm",R.rm.name,"Techs are salaried. Use their cost per hour so the profit is real.",
+    rNum("rm.billRate","Charge / hr","$")+rNum("rm.techCostPerHour","Tech cost / hr","$")+rNum("rm.materialsMarkupPct","Materials markup","%")+rNum("rm.targetMargin","Target margin","%")+rNum("rm.minMargin","Minimum margin","%")+rNum("rm.overheadPct","Overhead share","%"));
+  h+=svcBox("labor",R.labor.name,"Hourly laborers we supply to another company. Margin first, then the extra markup on top.",
+    rNum("labor.payRate","Pay rate / hr","$")+rNum("labor.empCostPct","Employee costs","%")+rNum("labor.targetMargin","Margin","%")+rNum("labor.extraMarkupPct","Extra markup","%")+rNum("labor.minMargin","Minimum margin","%")+rNum("labor.overheadPct","Overhead share","%"));
+  $("#rulesBox").innerHTML=h;
+}
+
+/* ---------- team view ---------- */
+async function memberSearch(q){
+  const box=$("#memRes"); if(!box) return;
+  if(!userApi){ box.innerHTML=`<div class="hint" style="padding:8px 10px;margin:0">People search works once the app is shared.</div>`; return; }
+  let hits=[]; try{ hits=await userApi.search(q||""); }catch(_){}
+  hits=(hits||[]).filter(h=>h.id && !(team.members||{})[h.id]).slice(0,8);
+  if(!hits.length){ box.innerHTML=`<div class="hint" style="padding:8px 10px;margin:0">${q?"No one found. Share the app with them first.":"Type a name."}</div>`; return; }
+  box.innerHTML=hits.map(h=>`<button data-addmem="${esc(h.id)}"><img src="${esc(h.avatarUrl)}" alt=""><span></span></button>`).join("");
+  box.querySelectorAll("button").forEach((btn,i)=>{ btn.querySelector("span").textContent=hits[i].name||"Someone"; });
+}
+function renderTeam(){
+  const admin=isAdmin();
+  $("#teamLock").innerHTML=admin?"":lockMsg("the team and approval settings");
+  const revs=reviewers();
+  $("#approvalBox").innerHTML=`<h2 style="font-size:1rem;margin-bottom:8px">Approval</h2>
+    <div class="client" style="margin:0">
+      <label class="f"><span>A price needs approval before it's sent</span><select id="apMode" ${admin?"":"disabled"}>
+        <option value="changes" ${team.approvalMode==="changes"?"selected":""}>Only when numbers differ from the rules or margin is under minimum</option>
+        <option value="always" ${team.approvalMode==="always"?"selected":""}>Always</option>
+        <option value="never" ${team.approvalMode==="never"?"selected":""}>Never</option></select></label>
+      <label class="f"><span>Default reviewer</span><select id="apRev" ${admin?"":"disabled"}><option value="">First manager on the list</option>${revs.map(id=>`<option value="${esc(id)}" ${team.defaultReviewer===id?"selected":""}>${esc(nameOf(id))}</option>`).join("")}</select></label>
+    </div>`;
+  const ids=Object.keys(team.members||{});
+  if(!ids.length){ $("#memberList").innerHTML=`<div class="empty" style="margin:16px">No one on the team list yet. Until then, the app owner and Editors act as Admins and everyone else as Estimators.</div>`; }
+  else {
+    $("#memberList").innerHTML=ids.map(id=>`<div class="member"><img src="" data-av="${esc(id)}" alt="" hidden><div><b>${esc(nameOf(id))}</b></div>
+      <select data-role="${esc(id)}" ${admin?"":"disabled"} aria-label="Role">${ROLES.map(r=>`<option ${team.members[id].role===r?"selected":""}>${r}</option>`).join("")}</select>
+      ${admin?`<button class="btn small" data-rmmem="${esc(id)}">Remove</button>`:"<span></span>"}</div>`).join("");
+    if(userApi) userApi.profiles(ids).then(ps=>{ $("#memberList").querySelectorAll("[data-av]").forEach(img=>{ const p=ps&&ps[img.dataset.av]; if(p&&p.avatarUrl){ img.src=p.avatarUrl; img.hidden=false; } }); }).catch(()=>{});
+  }
+  $("#addMemberBox").innerHTML = admin ? `<h2 style="font-size:1rem;margin-bottom:6px">Add a person</h2>
+    <p class="hint">First share the app with them from the Share menu: <b>Editor</b> for Admins (so they can save rules), <b>Contributor</b> for Managers and Estimators, <b>Viewer</b> for view only. Then add them here and pick their role.</p>
+    <input type="text" id="memSearch" placeholder="Search by name" autocomplete="off"><div class="search-res" id="memRes"></div>` : "";
+}
+
+/* ---------- views ---------- */
+let currentView="build";
+function showView(v){
+  currentView=v;
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===v)));
+  ["build","saved","customers","rules","team"].forEach(x=>$("#v-"+x).hidden=(x!==v));
+  rerender(); window.scrollTo(0,0);
+}
+function rerender(){
+  renderWho(); updateBadge();
+  if(currentView==="build") renderBuild();
+  if(currentView==="saved") renderSaved();
+  if(currentView==="customers") renderCustomers();
+  if(currentView==="rules"){ renderRules(); rulesDirty(); }
+  if(currentView==="team") renderTeam();
+}
+function rerenderSoft(){
+  renderWho(); updateBadge();
+  const a=document.activeElement, typing=a && (a.tagName==="INPUT"||a.tagName==="TEXTAREA");
+  if(currentView==="build"){ if(typing && a.closest("#v-build")){ renderSummary(); return; } renderBuild(); }
+  else if(currentView==="rules"){ if(JSON.stringify(rulesDraft)===JSON.stringify(rules) && !typing) renderRules(); rulesDirty(); }
+  else if(currentView==="team"){ if(!typing) renderTeam(); }
+  else if(currentView==="customers"){ if(!typing) renderCustomers(); }
+  else if(!typing) rerender(); else renderSaved();
+}
+function renderWho(){ $("#who").innerHTML=`<b></b><span></span>`; $("#who b").textContent=ME.name||"You"; $("#who span").textContent=ME.role; }
+
+/* ---------- storage ---------- */
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(_){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}}};
+function setSync(t){ $("#sync").textContent=t; }
+function computeRole(){
+  const m=(team.members||{})[ME.id];
+  ME.role = m&&m.role ? m.role : ((ME.isOwner||ME.canEdit) ? "Admin" : "Estimator");
+  if(ME.isOwner) ME.role="Admin";
+  if(ME.canWrite===false) ME.role="View only";
+}
+const store={
+  db:null,
+  async init(){
+    rules=mergeRules(LS.get("ff_rules")); rulesDraft=clone(rules);
+    quotes=LS.get("ff_quotes")||[]; customers=LS.get("ff_customers")||[]; team=Object.assign(team,LS.get("ff_team")||{});
+    setSync("Saved on this device only");
+    try{
+      const use = window.claude && window.claude.use ? window.claude.use.bind(window.claude) : null;
+      userApi = use ? await use("user") : null;
+      if(userApi){
+        const me=await userApi.me(); ME.id=me.id||"local"; ME.name=me.name||"You";
+        ME.isOwner=await userApi.isOwner(); ME.canEdit=await userApi.canEdit();
+        const w=await userApi.can("data.write"); ME.canWrite = w===null ? true : w;
+        if(quote.createdBy==="local") quote.createdBy=ME.id;
+      }
+      const db = use ? await use("db") : null;
+      computeRole(); rerender();
+      if(!db) return;
+      this.db=db; setSync("Connecting…");
+      const timer=setTimeout(()=>setSync("Can't reach shared data yet"),10000);
+      db.doc("config/rules").onSnapshot(snap=>{ clearTimeout(timer); setSync("Shared with your team");
+        const dirty=JSON.stringify(rulesDraft)!==JSON.stringify(rules);
+        rules=mergeRules(snap.exists?snap.data():null); if(!dirty) rulesDraft=clone(rules); rerenderSoft(); }, ()=>setSync("Shared data unavailable"));
+      db.doc("config/team").onSnapshot(snap=>{ team=Object.assign({members:{},approvalMode:"changes",defaultReviewer:null}, snap.exists?snap.data():{}); if(!team.members) team.members={}; computeRole(); resolveNames(allIds()); rerenderSoft(); }, ()=>{});
+      db.collection("customers").onSnapshot(snap=>{ customers=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id})); resolveNames(allIds()); rerenderSoft(); }, ()=>{});
+      db.collection("quotes").onSnapshot(snap=>{ quotes=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+        const live=quotes.find(q=>q.id===quote.id);
+        if(live && live.updatedBy!==ME.id && live.updated!==quote.updated){
+          quote=clone(live); quote.log=quote.log||[]; quote.lines=quote.lines||[]; quote.lines.forEach(fillMissing);
+          if(currentView==="build") toast("Updated by "+nameOf(live.updatedBy)); }
+        resolveNames(allIds()); rerenderSoft(); }, ()=>{});
+    }catch(_){ computeRole(); rerender(); }
+  },
+  async put(path,data){ if(this.db){ await this.db.doc(path).set(data); return true; } return false; },
+  async saveRules(r){
+    const data=clone(r); data.updated=new Date().toISOString(); data.updatedBy=ME.id;
+    try{ if(!(await this.put("config/rules",data))) LS.set("ff_rules",data);
+      rules=mergeRules(data); rulesDraft=clone(rules); rulesDirty(); renderRules(); toast("Service rules saved");
+    }catch(e){ toast("Not saved. Admins need Editor access in the Share menu."); }
+  },
+  async saveTeam(t){
+    const data=clone(t);
+    try{ if(!(await this.put("config/team",data))) LS.set("ff_team",data); team=data; computeRole(); rerender(); toast("Team saved"); }
+    catch(e){ toast("Not saved. Admins need Editor access in the Share menu."); rerender(); }
+  },
+  async saveCustomer(id,c){
+    try{ if(!(await this.put("customers/"+id,c))){ const i=customers.findIndex(x=>x.id===id); const row=Object.assign({id},c); if(i>=0)customers[i]=row; else customers.push(row); LS.set("ff_customers",customers); }
+      toast("Customer rule saved"); rerender(); }
+    catch(e){ toast("Not saved. Admins need Editor access in the Share menu."); }
+  },
+  async deleteCustomer(id){
+    try{ if(this.db) await this.db.doc("customers/"+id).delete(); else { customers=customers.filter(c=>c.id!==id); LS.set("ff_customers",customers); } toast("Deleted"); rerender(); }
+    catch(e){ toast("Not deleted. Admins need Editor access."); }
+  },
+  async saveQuote(q,msg){
+    try{ if(this.db){ const d=clone(q); delete d.id; await this.db.doc("quotes/"+q.id).set(d); }
+      else { const i=quotes.findIndex(x=>x.id===q.id); if(i>=0)quotes[i]=q; else quotes.push(q); LS.set("ff_quotes",quotes); }
+      toast(msg||"Saved"); updateBadge();
+    }catch(e){ toast("Not saved. You may have view-only access."); }
+  },
+  async deleteQuote(id){
+    try{ if(this.db) await this.db.doc("quotes/"+id).delete(); else { quotes=quotes.filter(x=>x.id!==id); LS.set("ff_quotes",quotes); } renderSaved(); updateBadge(); toast("Deleted"); }
+    catch(e){ toast("Not deleted. You may not have access."); }
+  }
+};
+
+renderWho(); renderBuild();
+store.init();
+})();
+</script>
+</body>
+</html>
