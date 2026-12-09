@@ -133,6 +133,75 @@ table.kv tr.tot td{font-weight:700;border-bottom:0}
 .sheethead h2{font-size:1.05rem;margin:0}
 .sheethead .sp{margin-left:auto}
 .tablepanel{margin-bottom:14px}
+.propwrap{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:1000px){.propwrap{grid-template-columns:1fr}}
+.propform .f{margin-bottom:8px;display:block}
+.propform .f>span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.propform textarea{resize:vertical}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pchk{display:inline-flex;align-items:center;gap:6px;margin:0 10px 6px 0;font-size:.9rem;cursor:pointer}
+.pchk input{width:18px;height:18px;accent-color:#034C8C}
+.pdays{display:flex;flex-wrap:wrap}.ptiers .pchk{display:flex}
+.ptiers small{color:var(--muted)}
+.proppreview{background:#C9D3DD;border-radius:12px;padding:18px;overflow:auto;max-height:calc(100vh - 120px);position:sticky;top:90px}
+@media (max-width:1000px){.proppreview{position:static;max-height:none}}
+#printRoot{display:none}
+/* proposal document */
+.ppdoc{color:#0E2A45;font-family:"Atkinson Hyperlegible",Arial,sans-serif;font-size:13px;line-height:1.5;color-scheme:light}
+.pp-page{background:#fff;width:8.5in;max-width:100%;min-height:11in;margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative;display:flex;flex-direction:column}
+.pp-band{background:linear-gradient(100deg,#034C8C,#1879B5);color:#fff;padding:34px 56px 22px}
+.pp-band h2{margin:0;font-size:26px;color:#fff;letter-spacing:.2px}
+.pp-body{padding:30px 56px 20px;flex:1}
+.pp-body h3{color:#034C8C;font-size:17px;margin:18px 0 8px}
+.pp-body h3:first-child{margin-top:0}
+.pp-body p{margin:0 0 10px}
+.pp-foot{border-top:1px solid #D3DEE9;margin:0 56px;padding:10px 0 22px;text-align:center;font-size:11px;color:#56687A;letter-spacing:.3px}
+.pp-cover .pp-coverband{background:linear-gradient(150deg,#034C8C 0%,#1879B5 100%);color:#fff;padding:60px 56px 70px;flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.pp-logo{margin-bottom:auto}.pp-logo img{height:84px;background:#fff;border-radius:10px;padding:8px 12px}
+.pp-eyebrow{text-transform:uppercase;letter-spacing:3px;font-size:13px;font-weight:700;color:#BFD8EE;margin-top:90px}
+.pp-cover h1{font-size:46px;line-height:1.1;margin:8px 0 10px;color:#fff}
+.pp-coversub{font-size:18px;opacity:.92}
+.pp-meta{width:calc(100% - 112px);margin:28px 56px 20px;border-collapse:collapse}
+.pp-meta td{vertical-align:top;padding:0 16px 0 0;font-weight:700;font-size:14px;width:33%}
+.pp-meta span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:#56687A;font-weight:700;margin-bottom:4px}
+.pp-svcs{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.pp-svc{border-left:3px solid #1879B5;padding:2px 0 2px 12px}.pp-svc b{color:#034C8C}.pp-svc p{margin:4px 0 0}
+.pp-kv{border-collapse:collapse;margin:0 0 12px}.pp-kv td{padding:3px 18px 3px 0}.pp-kv td:first-child{color:#56687A}.pp-kv td:last-child{font-weight:700}
+.pp-days{display:flex;align-items:center;gap:5px;margin:6px 0}
+.pp-dl{width:180px;font-weight:700;font-size:12.5px}
+.pp-day{width:24px;height:24px;border:1px solid #B9C8D8;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#8193A6}
+.pp-day.on{background:#034C8C;border-color:#034C8C;color:#fff;font-weight:700}
+.pp-dn{margin-left:8px;font-size:12px;color:#56687A}
+.pp-tbl{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:12.5px}
+.pp-tbl th{background:#DDEBF6;color:#0E2A45;text-align:left;padding:7px 10px;border:1px solid #D3DEE9}
+.pp-tbl td{padding:7px 10px;border:1px solid #D3DEE9;vertical-align:top;font-variant-numeric:tabular-nums}
+.pp-tbl th:not(:first-child),.pp-tbl td:not(:first-child){text-align:right}
+.pp-tbl tr.tot td{font-weight:700;background:#F2F6FA}
+.pp-sched th:last-child,.pp-sched td:last-child{text-align:left!important}
+.pp-one th:nth-child(2),.pp-one td:nth-child(2){text-align:left!important}
+.pp-sched ul{margin:0;padding-left:18px}.pp-sched td:first-child{width:110px}
+.pp-tcap{font-weight:700;margin:12px 0 2px}
+.pp-muted{color:#56687A;font-size:12px}
+.pp-notes{background:#EEF5FB;border-left:4px solid #034C8C;border-radius:6px;padding:10px 16px;margin-top:10px}
+.pp-notes b{color:#034C8C}.pp-notes ul{margin:6px 0 0;padding-left:18px}
+.pp-terms{columns:2;column-gap:28px;font-size:11.5px;line-height:1.45}
+.pp-term{break-inside:avoid}.pp-term h4{color:#034C8C;font-size:12.5px;margin:0 0 4px}
+.pp-sign{width:100%;border-collapse:collapse;margin:20px 0 26px}
+.pp-sign td{width:50%;vertical-align:top;padding-right:30px;font-size:11.5px;color:#56687A}
+.pp-sign b{font-size:14px;color:#0E2A45}
+.pp-line{border-bottom:1px solid #0E2A45;height:34px;margin-top:4px;color:#0E2A45;font-size:13px;display:flex;align-items:flex-end;padding-bottom:3px}
+.pp-thanks{background:#F2F6FA;border-radius:10px;padding:16px 20px}
+.pp-thanks h3{margin-top:0}.pp-thanks ol{margin:6px 0 0;padding-left:20px}
+@media print{
+  @page{size:letter;margin:0}
+  body.printing>*:not(#printRoot){display:none!important}
+  body.printing::before{display:none!important}
+  body.printing{background:#fff!important;padding:0!important}
+  body.printing #printRoot{display:block}
+  #printRoot .pp-page{box-shadow:none;margin:0;width:8.5in;max-width:none;min-height:calc(11in - 2px);break-after:page;page-break-after:always}
+  #printRoot .pp-page:last-child{break-after:auto;page-break-after:auto}
+  #printRoot *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 aside.summary{position:sticky;top:84px}
 @media (max-width:900px){aside.summary{position:static}}
 .summary .panel{margin-bottom:12px}
@@ -271,6 +340,9 @@ dialog textarea{min-height:90px}
     </div>
   </section>
 
+  <section class="view" id="v-proposal" hidden>
+    <div class="propwrap"><div class="panel propform" id="propForm"></div><div class="proppreview" id="propPreview"></div></div>
+  </section>
   <section class="view" id="v-team" hidden>
     <h1>Team</h1>
     <p class="lead">Who uses this app and what each person can do.</p>
@@ -314,6 +386,7 @@ dialog textarea{min-height:90px}
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printRoot"></div>
 
 <script>
 (function(){
@@ -332,6 +405,7 @@ const START_RULES = {
     laborTypes:[{label:"1099, no insurance from us",empCostPct:2},{label:"1099, with our insurance",empCostPct:8},{label:"Our employee",empCostPct:14}],
     tiers:[{label:"Lowest",rate:38},{label:"Cheap",rate:40},{label:"Good",rate:41},{label:"Better",rate:42},{label:"Very good",rate:43},{label:"Top",rate:45}], extras:[] },
   rm:{ name:"Repairs and maintenance", billRate:95, techCostPerHour:0, materialsMarkupPct:0, overheadPct:20.8, targetMargin:30, minMargin:25, extras:[] },
+  proposal:{"about": "Fleck Free provides professional cleaning and maintenance services for commercial and residential properties: offices, multi-family buildings, retail stores, healthcare facilities, and private homes.\n\nA clean, healthy space improves productivity and well-being, and it leaves a lasting impression on everyone who walks in. Our team is trained, experienced, and committed to thorough, efficient, and responsible work.\n\nWe work closely with every client to understand their property and their expectations, and we provide great customer service at every step. Property managers, business owners, and homeowners rely on Fleck Free to keep their spaces clean, well maintained, healthy, and inviting.", "services": "## Residential cleaning\nFloor-to-ceiling care, window and wall washing, trash removal, street cleaning, and winter snow removal, so your building stays clean in every season.\n\n## Commercial spaces\nOffices, warehouses, and commercial buildings. Floor care and surface sanitizing that keep your workspace professional.\n\n## Post construction cleaning\nDebris removal and detailed cleaning that get a finished project ready for move-in.\n\n## Laborers\nSkilled, reliable, OSHA-certified laborers who get the job done right.", "terms": "## Payment information\nTo process payment, we need a credit card or an ACH form on file. Credit card payments carry a 3% surcharge.\n\n## Payment terms and contract structure\nFleck Free's services are structured around annual agreements, providing consistent support and maintenance for your property. Our billing cycle starts on the first of each month, and invoices are issued then.\n\nUnless otherwise specified in the Contract Rider, all services performed under any federal, state, or city prevailing wage law shall comply with such laws, and the contract price shall be adjusted accordingly to ensure compliance. For example, if the wage rate or supplemental wage rate increases under Article 9 of New York Labor Law, the additional labor cost shall be automatically added to the next applicable invoice. Fleck Free shall also adjust contract rates to comply with overtime requirements (work performed over 40 hours per week or 8 hours per day), vacation, and sick time.\n\nPayment terms are net 30: invoices are due within 30 days of the invoice date.\n\n## Billing disputes\nCustomers must submit written disputes to the Fleck Free office within 30 days of the billing date, stating the amount, the issue, and the reason for the dispute. Both Fleck Free and the client agree to work quickly to resolve any dispute.\n\n## Cancellation\nTo end services for convenience, a 30-day written notice of cancellation must be provided to our staff. This notice allows a smooth transition and time to settle any outstanding matters. By signing this agreement, you agree to the contract period outlined in it. This agreement applies to all premises listed in it and in any Rider to Cleaning Services Agreement you sign.\n\n## Insurance coverage\nFleck Free carries a General Liability insurance policy with a coverage limit of $500,000. You agree to add Fleck Free to your property and casualty insurance as an additional insured for the duration of the services, and to provide the Certificate of Insurance on request. Fleck Free also carries Workers' Compensation insurance to protect our employees and clients.\n\n## Indemnification\nYou agree to defend, indemnify, and hold Fleck Free, its officers, officials, employees, and volunteers harmless from any and all claims, injuries, damages, losses, or suits, including attorney fees, arising out of or in connection with the performance of this agreement, except for injuries and damages caused by the sole negligence of the company.\n\n## Limitation of liability\nIn no event shall either party be liable to the other party for any indirect, incidental, special, consequential, or punitive damages (including, but not limited to, lost profits, business interruption, or lost data) arising out of or in connection with this agreement, even if such party has been advised of the possibility of such damages, except in cases of gross negligence or willful misconduct by either party.\n\n## Security access\nWe ask for access to your building's camera system. It helps us keep our staff safe, maintain quality control, communicate with building management, and supervise in real time. We use the system responsibly and keep it confidential.\n\n## Snow and ice removal\nWe clear sidewalks next to the property and keep pathways to entry doors clear between 7 AM and 9 PM, within 4 hours after a snow or ice storm ends. If a storm continues past 9 PM, clearing is done by 11 AM the next day. If a storm continues past 7 AM, clearing is done within 4 hours after it ends. If ice can't be fully cleared, we will let you know about exterior conditions. We provide one round of snow clearing and one ice melt application per storm, unless otherwise requested. Additional services are available on request. Snow removal and ice melt materials are not included in the monthly fee.\n\n## Supplies and equipment\nFleck Free offers cleaning supplies such as disinfectants, mops, and buckets. These may be billed separately or included in the contract price, as agreed with each client. Clients provide equipment such as snow plows, vacuums, carpet cleaners, and power washers, along with storage for them.", "agreement": "By signing below, I agree to enter the maintenance contract for the property listed above for the specified time period. To end the services, a notice of cancellation must be provided 30 days in advance.", "closing": "We appreciate the opportunity to present this proposal and look forward to caring for your property.", "phone": "718.305.1414", "email": "Info@fleckfree.com", "web": "Fleckfree.com"},
   labor:{ name:"Laborers (hourly, for another company)", payRate:22, empCostPct:14, overheadPct:20.8, targetMargin:20, extraMarkupPct:10, minMargin:15, extras:[] }
 };
 const TYPES = {
@@ -366,7 +440,7 @@ function markupFromMargin(m){ return m>=100?0:Math.round(m/(100-m)*1000)/10; }
 function marginFromMarkup(k){ return k<=-100?0:k/(100+k)*100; }
 function mergeRules(saved){
   const r = clone(START_RULES); if(!saved) return r;
-  for(const k of SVC_KEYS){ if(saved[k] && typeof saved[k]==="object") r[k]=Object.assign(r[k],saved[k]); }
+  for(const k of SVC_KEYS.concat(["proposal"])){ if(saved[k] && typeof saved[k]==="object") r[k]=Object.assign(r[k],saved[k]); }
   return r;
 }
 function extrasSplit(extras){
@@ -690,6 +764,16 @@ function sheetTable(head,rows,opts){
   opts=opts||{};
   return `<div class="sheetwrap"><table class="sheet"><thead><tr>${head.map((h,i)=>`<th${opts.left&&opts.left.includes(i)?' class="l"':""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.cls||""}">${r.cells.map((c,i)=>{const o=typeof c==="object"&&c?c:{v:c};return `<td class="${[o.cls||"",opts.left&&opts.left.includes(i)?"l":""].join(" ").trim()}">${o.v}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+function pwTierRows(line){
+  const v=line.v, R=rules.pw||{}, sched=R.schedule||[], ex=extrasSplit(v.extras);
+  const emp=n(v.empCostPct)/100, sup=n(v.suppliesPerHour)+ex.perHour, wk=n(v.hours);
+  return sched.map(row=>{
+    const w=n(row.wage), ec=w*emp, b=n(row.benefits), cost=w+ec+b+sup;
+    const rate = v.method==="markup" ? cost+n(v.markup) : v.method==="rate" ? n(v.rate) : methodPrice(v,cost);
+    const weekly=rate*wk, monthly=weekly*WEEKS;
+    return {label:row.label, wage:w, ec, ben:b, sup, cost, rate, margin:marginOf(rate,cost), weekly, monthly, mcost:cost*wk*WEEKS};
+  });
+}
 function pwSheet(line){
   const v=line.v, R=rules.pw||{}, sched=R.schedule||[], ex=extrasSplit(v.extras);
   const emp=n(v.empCostPct)/100, sup=n(v.suppliesPerHour), wk=n(v.hours), ti=Math.min(n(v.tier),sched.length-1);
@@ -698,10 +782,9 @@ function pwSheet(line){
   const showSup = sup>0||ex.perHour>0;
   const head=["Time worked","Wage / hr","Emp. costs "+pct(n(v.empCostPct)),"Benefits / hr"].concat(showSup?["Supplies + extras / hr"]:[]).concat(["Cost / hr","Rate / hr","Over cost / hr","Margin","Weekly price","Monthly price","Yearly price","Monthly cost","Gross profit / mo"]);
   const data=[]; 
+  const TR=pwTierRows(line);
   const rows=sched.map((row,i)=>{
-    const w=n(row.wage), ec=w*emp, b=n(row.benefits), cost=w+ec+b+sup+ex.perHour;
-    const rate = v.method==="markup" ? cost+n(v.markup) : fixedRate ? n(v.rate) : methodPrice(v,cost);
-    const m=marginOf(rate,cost), weekly=rate*wk, monthly=weekly*WEEKS, mcost=cost*wk*WEEKS;
+    const x=TR[i], w=x.wage, ec=x.ec, b=x.ben, cost=x.cost, rate=x.rate, m=x.margin, weekly=x.weekly, monthly=x.monthly, mcost=x.mcost;
     const mc = m<0?"bad":m<minM-0.05?"warn":"";
     const cells=[esc(row.label)+(i===ti?" ◀":""),rate$(w),rate$(ec),rate$(b)].concat(showSup?[rate$(sup+ex.perHour)]:[]).concat([rate$(cost),rate$(rate),rate$(rate-cost),{v:pct(m),cls:mc},money(weekly,2),money(monthly,2),money(monthly*12,2),money(mcost,2),money(monthly-mcost,2)]);
     data.push(cells.map(c=>typeof c==="object"?c.v:c));
@@ -790,7 +873,7 @@ function renderSummary(){
   h+=`<div class="actions" style="margin-top:10px">${actionButtons(T,changedAfter)}</div></div>`;
   if(T.m.s||!T.j.s) h+=block("Monthly",T.m,"Recurring a month · "+money(T.m.s*12)+" a year");
   if(T.j.s) h+=block("One time",T.j,"Post, deep, repairs and other one-time work");
-  h+=`<div class="panel"><div class="actions"><button class="btn" id="copyQ">Copy summary</button><button class="btn" id="newQ">Start new</button></div></div>`;
+  h+=`<div class="panel"><div class="actions"><button class="btn primary" id="mkProp">Create proposal</button><button class="btn" id="copyQ">Copy summary</button><button class="btn" id="newQ">Start new</button></div></div>`;
   if((quote.log||[]).length){
     h+=`<div class="panel"><h2 style="font-size:1rem">History</h2><ul class="log">${quote.log.slice().reverse().map(l=>`<li><b>${esc(nameOf(l.by))}</b> ${esc(l.action)}<small>${esc(when(l.at))}</small>${l.note?`<q>${esc(l.note)}</q>`:""}</li>`).join("")}</ul></div>`;
   }
@@ -916,7 +999,7 @@ document.addEventListener("input",e=>{
   else if(t.id==="qSearch") renderSaved();
   else if(t.id==="cSearch") renderCustomers();
   else if(t.id==="memSearch") memberSearch(t.value);
-  else if(t.dataset.rpath!==undefined && t.tagName==="INPUT"){ setPath(rulesDraft,t.dataset.rpath,t.type==="number"?n(t.value):t.value); rulesDirty(); }
+  else if(t.dataset.rpath!==undefined && (t.tagName==="INPUT"||t.tagName==="TEXTAREA")){ setPath(rulesDraft,t.dataset.rpath,t.type==="number"?n(t.value):t.value); rulesDirty(); }
 });
 document.addEventListener("change",e=>{
   const t=e.target;
@@ -1077,6 +1160,7 @@ function renderPwCard(){
 }
 const RO = () => isAdmin()?"":"disabled";
 function rNum(path,label,unit){ return `<label class="f"><span>${esc(label)}${unit?` <small>${unit}</small>`:""}</span><input type="number" step="any" data-rpath="${path}" value="${esc(getPath(rulesDraft,path))}" ${RO()}></label>`; }
+function rArea(path,label,rows){ return `<label class="f wide" style="grid-column:1/-1"><span>${esc(label)}</span><textarea rows="${rows||6}" data-rpath="${path}" ${RO()}>${esc(getPath(rulesDraft,path))}</textarea></label>`; }
 function rText(path,label){ return `<label class="f"><span>${esc(label)}</span><input type="text" data-rpath="${path}" value="${esc(getPath(rulesDraft,path))}" ${RO()}></label>`; }
 function rTable(path,cols,tpl,addLabel){
   const arr=getPath(rulesDraft,path)||[];
@@ -1116,6 +1200,9 @@ function renderRules(){
     rNum("rm.billRate","Charge / hr","$")+rNum("rm.techCostPerHour","Tech cost / hr","$")+rNum("rm.materialsMarkupPct","Materials markup","%")+rNum("rm.targetMargin","Target margin","%")+rNum("rm.minMargin","Minimum margin","%")+rNum("rm.overheadPct","Overhead share","%"));
   h+=svcBox("labor",R.labor.name,"Hourly laborers we supply to another company. Margin first, then the extra markup on top.",
     rNum("labor.payRate","Pay rate / hr","$")+rNum("labor.empCostPct","Employee costs","%")+rNum("labor.targetMargin","Margin","%")+rNum("labor.extraMarkupPct","Extra markup","%")+rNum("labor.minMargin","Minimum margin","%")+rNum("labor.overheadPct","Overhead share","%"));
+  h+=`<section class="panel rules-svc"><h2 style="margin-bottom:4px">Proposal text</h2><p class="hint">Used in every proposal. In Our services and Terms, start each section with ## and its title. Leave a blank line between paragraphs.</p>
+    <div class="fields">${rText("proposal.phone","Phone")}${rText("proposal.email","Email")}${rText("proposal.web","Website")}</div>
+    <div class="fields" style="grid-template-columns:1fr">${rArea("proposal.about","About Fleck Free",7)}${rArea("proposal.services","Our services",9)}${rArea("proposal.terms","Terms and conditions",16)}${rArea("proposal.agreement","Agreement statement (above signatures)",3)}${rArea("proposal.closing","Thank you message",3)}</div></section>`;
   $("#rulesBox").innerHTML=h;
   renderPwCard();
 }
@@ -1160,7 +1247,7 @@ let currentView="build";
 function showView(v){
   currentView=v;
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===v)));
-  ["build","saved","customers","rules","team"].forEach(x=>$("#v-"+x).hidden=(x!==v));
+  ["build","saved","customers","rules","team","proposal"].forEach(x=>$("#v-"+x).hidden=(x!==v));
   rerender(); window.scrollTo(0,0);
 }
 function rerender(){
@@ -1170,6 +1257,7 @@ function rerender(){
   if(currentView==="customers") renderCustomers();
   if(currentView==="rules"){ renderRules(); rulesDirty(); }
   if(currentView==="team") renderTeam();
+  if(currentView==="proposal") renderProposal();
 }
 function rerenderSoft(){
   renderWho(); updateBadge();
@@ -1177,6 +1265,7 @@ function rerenderSoft(){
   if(currentView==="build"){ if(typing && a.closest("#v-build")){ renderSummary(); return; } renderBuild(); }
   else if(currentView==="rules"){ if(JSON.stringify(rulesDraft)===JSON.stringify(rules) && !typing) renderRules(); rulesDirty(); }
   else if(currentView==="team"){ if(!typing) renderTeam(); }
+  else if(currentView==="proposal"){ if(!typing) renderProposal(); else renderPropPreview(); }
   else if(currentView==="customers"){ if(!typing) renderCustomers(); }
   else if(!typing) rerender(); else renderSaved();
 }
@@ -1256,6 +1345,304 @@ const store={
     catch(e){ toast("Not deleted. You may not have access."); }
   }
 };
+
+
+/* ---------- proposal ---------- */
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const DAY1=["S","M","T","W","T","F","S"];
+function todayISO(){ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function fmtDate(iso){ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return isNaN(d)?iso:d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}); }
+function prop(){
+  if(!quote.proposal) quote.proposal={};
+  const P=quote.proposal;
+  const D={title:"Cleaning Services Proposal", contact:"", date:todayISO(), start:"", cleanDays:[0,0,0,0,0,0,0], trashDays:[0,0,0,0,0,0,0], schedule:["","","","","","",""], notes:null, pwTiers:{}, show:{about:true,services:true,terms:true}};
+  for(const k in D){ if(!(k in P)) P[k]=clone(D[k]); }
+  if(!P.show) P.show=clone(D.show);
+  return P;
+}
+function pText(){ return Object.assign({}, START_RULES.proposal, rules.proposal||{}); }
+function parseSections(t){
+  const out=[]; let cur=null;
+  String(t||"").split(/\r?\n/).forEach(line=>{
+    if(/^##\s*/.test(line)){ cur={title:line.replace(/^##\s*/,"").trim(), body:[]}; out.push(cur); }
+    else { if(!cur){ cur={title:"",body:[]}; out.push(cur); } cur.body.push(line); }
+  });
+  return out.map(s=>({title:s.title, paras:s.body.join("\n").split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g," ").trim()).filter(Boolean)})).filter(s=>s.title||s.paras.length);
+}
+function paras(t){ return String(t||"").split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g," ").trim()).filter(Boolean); }
+function hoursPerWeek(l){
+  if(l.type==="pw") return n(l.v.hours);
+  if(l.type==="steady") return l.v.hoursUnit==="week"?n(l.v.hours):n(l.v.hours)/WEEKS;
+  if(l.type==="labor") return n(l.v.hours)*n(l.v.people||1);
+  return 0;
+}
+function autoNotes(){
+  const L=quote.lines, out=[];
+  const hrs=L.filter(l=>["pw","steady"].includes(l.type)).reduce((a,l)=>a+hoursPerWeek(l),0);
+  if(hrs>0) out.push(+hrs.toFixed(1)+" hours of cleaning per week.");
+  const inc=L.some(l=>(l.type==="steady"&&l.v.supplies==="ours")||(l.type==="pw"&&n(l.v.suppliesPerHour)>0));
+  const exc=L.some(l=>(l.type==="steady"&&l.v.supplies!=="ours")||(l.type==="pw"&&n(l.v.suppliesPerHour)<=0));
+  if(inc&&!exc) out.push("This contract includes cleaning supplies.");
+  else if(exc&&!inc) out.push("This contract does not include cleaning supplies.");
+  if(L.some(l=>l.type==="pw")) out.push("Prevailing wage pricing goes up as each worker's time on the job moves into the next period, as shown in the price table.");
+  if(L.some(l=>calc(l).recurring)) out.push("Pricing excludes legal holidays and vacation days.");
+  return out.join("\n");
+}
+function propNotes(){ const P=prop(); return P.notes==null?autoNotes():P.notes; }
+function propPricing(){
+  const P=prop(), out={pw:[],rec:[],one:[],recTotal:0};
+  quote.lines.forEach(l=>{
+    const r=calc(l), nm=l.name||TYPES[l.type].short;
+    if(l.type==="pw"){
+      const rows=pwTierRows(l), sel=P.pwTiers[l.id]||[0,1].filter(i=>i<rows.length), v=l.v, ex=extrasSplit(v.extras), mh=n(v.maintHours);
+      out.pw.push({id:l.id, name:nm, hours:n(v.hours), rows:rows.map((x,i)=>Object.assign({i,on:sel.includes(i)},x)),
+        maint: mh>0&&n(v.maintRate)>0 ? {hours:mh, rate:n(v.maintRate), weekly:mh*n(v.maintRate), monthly:mh*n(v.maintRate)*WEEKS} : null, flat:ex.perMonth});
+    } else if(r.recurring){
+      out.rec.push({name:nm, hoursWeek:hoursPerWeek(l), weekly:r.sales/WEEKS, monthly:r.sales}); out.recTotal+=r.sales;
+    } else {
+      const det = l.type==="post" ? `${n(l.v.crew)} people, ${n(l.v.hoursEach)} hours each, ${Math.max(1,n(l.v.days))} day${Math.max(1,n(l.v.days))>1?"s":""}` : l.type==="rm" ? `${n(l.v.hours)} hours` : l.type==="custom" ? `Qty ${n(l.v.qty)}` : "";
+      out.one.push({name:nm, detail:det, price:r.sales});
+    }
+  });
+  return out;
+}
+
+/* model shared by the preview, PDF and Word */
+function propModel(){
+  const P=prop(), T=pText(), pr=propPricing();
+  const sched=P.schedule.map((t,i)=>({day:DAYS[i], tasks:String(t||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean)})).filter(d=>d.tasks.length);
+  return {
+    title:P.title||"Cleaning Services Proposal", client:quote.client||"", contact:P.contact||"", property:quote.property||"",
+    date:fmtDate(P.date), start:fmtDate(P.start), cleanDays:P.cleanDays, trashDays:P.trashDays, sched,
+    notes:propNotes().split(/\n/).map(x=>x.trim()).filter(Boolean), pricing:pr,
+    hours:quote.lines.filter(l=>["pw","steady"].includes(l.type)).reduce((a,l)=>a+hoursPerWeek(l),0),
+    show:P.show, T, about:paras(T.about), services:parseSections(T.services), terms:parseSections(T.terms),
+    closing:paras(T.closing), contactLine:[T.phone,T.email,T.web].filter(Boolean).join("   ·   "),
+    agree:T.agreement
+  };
+}
+
+/* ---------- HTML document (preview + PDF) ---------- */
+function propDocHTML(){
+  const M=propModel(), e=esc, logo=($(".brand img")||{}).src||"";
+  const foot=`<div class="pp-foot">${e(M.contactLine)}</div>`;
+  const page=(title,body)=>`<section class="pp-page">${title?`<div class="pp-band"><h2>${e(title)}</h2></div>`:""}<div class="pp-body">${body}</div>${foot}</section>`;
+  const tbl=(head,rows,cls)=>`<table class="pp-tbl ${cls||""}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.cls||""}">${r.c.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const dayRow=(label,arr)=>`<div class="pp-days"><span class="pp-dl">${label}</span>${DAY1.map((d,i)=>`<span class="pp-day ${arr[i]?"on":""}" title="${DAYS[i]}">${d}</span>`).join("")}<span class="pp-dn">${arr.filter(Boolean).length} day${arr.filter(Boolean).length===1?"":"s"} per week</span></div>`;
+  let h=`<div class="ppdoc">`;
+  // cover
+  h+=`<section class="pp-page pp-cover"><div class="pp-coverband"><div class="pp-logo">${logo?`<img src="${logo}" alt="Fleck Free">`:""}</div>
+    <div class="pp-eyebrow">Proposal</div><h1>${e(M.title)}</h1>${M.property?`<div class="pp-coversub">${e(M.property)}</div>`:""}</div>
+    <table class="pp-meta"><tr><td><span>Prepared for</span>${e(M.client||"[Customer]")}${M.contact?`<br>${e(M.contact)}`:""}</td><td><span>Site address</span>${e(M.property||"[Address]")}</td><td><span>Date prepared</span>${e(M.date)}</td></tr></table>${foot}</section>`;
+  // about + services
+  if(M.show.about||M.show.services){
+    let b="";
+    if(M.show.about) b+=`${M.about.map(p=>`<p>${e(p)}</p>`).join("")}`;
+    if(M.show.services) b+=`${M.show.about?"<h3>Our services</h3>":""}<div class="pp-svcs">${M.services.map(s=>`<div class="pp-svc"><b>${e(s.title)}</b>${s.paras.map(p=>`<p>${e(p)}</p>`).join("")}</div>`).join("")}</div>`;
+    h+=page(M.show.about?"About Fleck Free":"Our services",b);
+  }
+  // scope + pricing
+  let s=`<h3>Scope of work</h3><table class="pp-kv"><tr><td>Property</td><td>${e(M.property||"[Address]")}</td></tr>`;
+  if(M.hours>0) s+=`<tr><td>Cleaning hours</td><td>${+M.hours.toFixed(1)} hours per week</td></tr>`;
+  if(M.start) s+=`<tr><td>Start date</td><td>${e(M.start)}</td></tr>`;
+  s+=`</table>`;
+  if(M.cleanDays.some(Boolean)) s+=dayRow("Cleaning and maintenance",M.cleanDays);
+  if(M.trashDays.some(Boolean)) s+=dayRow("Trash and recycling",M.trashDays);
+  if(M.sched.length) s+=tbl(["Day","Work"],M.sched.map(d=>({c:[`<b>${e(d.day)}</b>`,`<ul>${d.tasks.map(t=>`<li>${e(t)}</li>`).join("")}</ul>`]})),"pp-sched");
+  else s+=`<p class="pp-muted">A detailed cleaning schedule will be provided once the signed contract is received.</p>`;
+  s+=`<h3>Pricing</h3>`;
+  const P=M.pricing;
+  P.pw.forEach(p=>{
+    const rows=p.rows.filter(r=>r.on).map(r=>({c:[e(r.label),money(r.weekly,2),money(r.monthly,2)]}));
+    if(p.maint) rows.push({c:[`Maintenance, ${p.maint.hours} hrs per week at ${rate$(p.maint.rate)}/hr`,money(p.maint.weekly,2),money(p.maint.monthly,2)]});
+    if(p.flat) rows.push({c:["Additional monthly fees","",money(p.flat,2)]});
+    s+=`<div class="pp-tcap">${e(p.name)}: ${+p.hours} hours per week</div>`+tbl(["Period","Weekly price","Monthly price"],rows);
+  });
+  if(P.rec.length){
+    const rows=P.rec.map(r=>({c:[e(r.name),r.hoursWeek?+r.hoursWeek.toFixed(1):"",money(r.weekly,2),money(r.monthly,2)]}));
+    if(P.rec.length>1) rows.push({cls:"tot",c:["Total","",money(P.recTotal/WEEKS,2),money(P.recTotal,2)]});
+    s+=`<div class="pp-tcap">Recurring services</div>`+tbl(["Service","Hours / week","Weekly price","Monthly price"],rows);
+  }
+  if(P.one.length) s+=`<div class="pp-tcap">One-time services</div>`+tbl(["Service","Details","Price"],P.one.map(r=>({c:[e(r.name),e(r.detail),money(r.price,2)]})),"pp-one");
+  s+=`<p class="pp-muted">All prices are plus applicable sales tax.${P.pw.length||P.rec.length?" Monthly price is the weekly price × 4.33 weeks.":""}</p>`;
+  if(M.notes.length) s+=`<div class="pp-notes"><b>Notes</b><ul>${M.notes.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>`;
+  h+=page("Scope and pricing",s);
+  // terms
+  if(M.show.terms) h+=page("Terms and conditions",`<div class="pp-terms">${M.terms.map(t=>`<div class="pp-term">${t.title?`<h4>${e(t.title)}</h4>`:""}${t.paras.map(p=>`<p>${e(p)}</p>`).join("")}</div>`).join("")}</div>`);
+  // agreement
+  h+=page("Agreement",`<p>${e(M.agree)}</p><table class="pp-kv"><tr><td>Property</td><td>${e(M.property||"[Address]")}</td></tr>${M.start?`<tr><td>Start date</td><td>${e(M.start)}</td></tr>`:""}</table>
+    <table class="pp-sign"><tr><td><b>${e(M.client||"Client")}</b><div class="pp-line"></div>Signature<div class="pp-line"></div>Name and title<div class="pp-line"></div>Date</td>
+    <td><b>Fleck Free</b><div class="pp-line"></div>Signature<div class="pp-line"></div>Name and title<div class="pp-line">${e(M.date)}</div>Date</td></tr></table>
+    <div class="pp-thanks"><h3>Thank you for considering Fleck Free</h3>${M.closing.map(p=>`<p>${e(p)}</p>`).join("")}
+    <ol><li>Review the proposal details.</li><li>Contact us with any questions.</li><li>Sign this agreement and return it to us to get started.</li></ol></div>`);
+  return h+`</div>`;
+}
+
+/* ---------- Word (.docx) ---------- */
+let docxLoading=null;
+function loadDocx(){
+  if(window.docx) return Promise.resolve(window.docx);
+  if(!docxLoading) docxLoading=new Promise((ok,bad)=>{ const s=document.createElement("script"); s.src="vendor/docx.js"; s.onload=()=>window.docx?ok(window.docx):bad(); s.onerror=()=>{docxLoading=null;bad();}; document.head.appendChild(s); });
+  return docxLoading;
+}
+function fileBase(){ return ("Fleck Free Proposal - "+(quote.client||"New")+(quote.property?" - "+quote.property:"")).replace(/[\\/:*?"<>|]+/g,"").slice(0,120); }
+async function propWord(){
+  let D; try{ D=await loadDocx(); }catch(_){ toast("Word export didn't load. Check your connection and try again."); return; }
+  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ShadingType,ImageRun,Footer,VerticalAlign}=D;
+  const M=propModel(), BLUE="034C8C", INK="0E2A45", MUTED="56687A", SOFT="DDEBF6", LINE="D3DEE9";
+  const none={style:BorderStyle.NONE,size:0,color:"FFFFFF"}, NB={top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none};
+  const thin={style:BorderStyle.SINGLE,size:4,color:LINE}, TB={top:thin,bottom:thin,left:thin,right:thin,insideHorizontal:thin,insideVertical:thin};
+  const P=(text,o)=>{o=o||{}; return new Paragraph({alignment:o.align, spacing:{after:o.after!=null?o.after:120, before:o.before||0}, pageBreakBefore:!!o.pb, bullet:o.bullet?{level:0}:undefined, numbering:o.num?{reference:"steps",level:0}:undefined,
+    children:[].concat(text).map(t=>typeof t==="string"?new TextRun({text:t,size:o.size,bold:o.bold,color:o.color,font:o.font}):new TextRun(Object.assign({size:o.size,color:o.color},t)))});};
+  const H2=(t,pb)=>new Paragraph({pageBreakBefore:!!pb, spacing:{after:200}, border:{bottom:{style:BorderStyle.SINGLE,size:18,color:BLUE,space:6}}, children:[new TextRun({text:t,bold:true,size:36,color:BLUE})]});
+  const H3=t=>P(t,{bold:true,size:26,color:BLUE,before:200,after:100});
+  const cell=(c,o)=>{o=o||{}; return new TableCell({width:o.w?{size:o.w,type:WidthType.PERCENTAGE}:undefined, shading:o.fill?{fill:o.fill,type:ShadingType.CLEAR,color:"auto"}:undefined, verticalAlign:VerticalAlign.CENTER,
+    margins:{top:80,bottom:80,left:120,right:120}, children:[].concat(c).map(x=>typeof x==="string"?P(x,{after:0,bold:o.bold,color:o.color,align:o.align,size:o.size}):x)});};
+  const table=(head,rows,widths,rightFrom)=>new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:TB, rows:[
+    new TableRow({tableHeader:true, children:head.map((h,i)=>cell(h,{fill:SOFT,bold:true,w:widths&&widths[i],align:i>=rightFrom?AlignmentType.RIGHT:undefined}))})
+  ].concat(rows.map(r=>new TableRow({children:r.c.map((c,i)=>cell(c,{w:widths&&widths[i],bold:r.tot,align:i>=rightFrom?AlignmentType.RIGHT:undefined}))})))});
+  const kids=[];
+  // cover
+  let logoRun=null; const img=$(".brand img");
+  if(img&&img.src.startsWith("data:")){ const b=atob(img.src.split(",")[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    const w=200, hgt=Math.round(w*(img.naturalHeight||94)/(img.naturalWidth||227)); logoRun=new ImageRun({data:u,transformation:{width:w,height:hgt}}); }
+  if(logoRun) kids.push(new Paragraph({spacing:{before:600,after:600},children:[logoRun]}));
+  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:NB, rows:[new TableRow({children:[new TableCell({shading:{fill:BLUE,type:ShadingType.CLEAR,color:"auto"}, margins:{top:500,bottom:500,left:400,right:400}, children:[
+    P("PROPOSAL",{color:"BFD8EE",bold:true,size:22,after:120}), P(M.title,{color:"FFFFFF",bold:true,size:60,after:M.property?120:0}), ...(M.property?[P(M.property,{color:"FFFFFF",size:28,after:0})]:[])]})]})]}));
+  kids.push(P("",{after:400}));
+  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:NB, rows:[new TableRow({children:[
+    ["Prepared for",(M.client||"[Customer]")+(M.contact?"\n"+M.contact:"")],["Site address",M.property||"[Address]"],["Date prepared",M.date]].map(([k,v])=>cell([P(k.toUpperCase(),{size:16,color:MUTED,bold:true,after:60}),...v.split("\n").map(x=>P(x,{size:24,bold:true,after:0}))],{w:33}))})]}));
+  // about
+  if(M.show.about||M.show.services){
+    kids.push(H2(M.show.about?"About Fleck Free":"Our services",true));
+    if(M.show.about) M.about.forEach(p=>kids.push(P(p)));
+    if(M.show.services){ if(M.show.about) kids.push(H3("Our services")); M.services.forEach(s=>{ kids.push(P(s.title,{bold:true,after:40})); s.paras.forEach(p=>kids.push(P(p))); }); }
+  }
+  // scope + pricing
+  kids.push(H2("Scope and pricing",true));
+  kids.push(H3("Scope of work"));
+  const kv=[["Property",M.property||"[Address]"]]; if(M.hours>0) kv.push(["Cleaning hours",(+M.hours.toFixed(1))+" hours per week"]); if(M.start) kv.push(["Start date",M.start]);
+  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:NB, rows:kv.map(([k,v])=>new TableRow({children:[cell(k,{w:30,color:MUTED}),cell(v,{w:70,bold:true})]}))}));
+  const dayTable=(label,arr)=>{ kids.push(P(label+": "+arr.filter(Boolean).length+" day"+(arr.filter(Boolean).length===1?"":"s")+" per week",{bold:true,before:160,after:80}));
+    kids.push(new Table({width:{size:70,type:WidthType.PERCENTAGE}, borders:TB, rows:[new TableRow({children:DAYS.map((d,i)=>cell(d.slice(0,3),{fill:arr[i]?BLUE:undefined,color:arr[i]?"FFFFFF":MUTED,bold:!!arr[i],align:AlignmentType.CENTER}))})]})); };
+  if(M.cleanDays.some(Boolean)) dayTable("Cleaning and maintenance",M.cleanDays);
+  if(M.trashDays.some(Boolean)) dayTable("Trash and recycling",M.trashDays);
+  kids.push(P("",{after:120}));
+  if(M.sched.length) kids.push(table(["Day","Work"],M.sched.map(d=>({c:[P(d.day,{bold:true,after:0}),d.tasks.map(t=>P(t,{bullet:true,after:0}))]})),[25,75],9));
+  else kids.push(P("A detailed cleaning schedule will be provided once the signed contract is received.",{color:MUTED}));
+  kids.push(H3("Pricing"));
+  const PR=M.pricing;
+  PR.pw.forEach(p=>{
+    const rows=p.rows.filter(r=>r.on).map(r=>({c:[r.label,money(r.weekly,2),money(r.monthly,2)]}));
+    if(p.maint) rows.push({c:[`Maintenance, ${p.maint.hours} hrs per week at ${rate$(p.maint.rate)}/hr`,money(p.maint.weekly,2),money(p.maint.monthly,2)]});
+    if(p.flat) rows.push({c:["Additional monthly fees","",money(p.flat,2)]});
+    kids.push(P(`${p.name}: ${+p.hours} hours per week`,{bold:true,before:120,after:80}));
+    kids.push(table(["Period","Weekly price","Monthly price"],rows,[50,25,25],1));
+  });
+  if(PR.rec.length){
+    const rows=PR.rec.map(r=>({c:[r.name,r.hoursWeek?String(+r.hoursWeek.toFixed(1)):"",money(r.weekly,2),money(r.monthly,2)]}));
+    if(PR.rec.length>1) rows.push({tot:true,c:["Total","",money(PR.recTotal/WEEKS,2),money(PR.recTotal,2)]});
+    kids.push(P("Recurring services",{bold:true,before:160,after:80}));
+    kids.push(table(["Service","Hours / week","Weekly price","Monthly price"],rows,[40,16,22,22],1));
+  }
+  if(PR.one.length){ kids.push(P("One-time services",{bold:true,before:160,after:80})); kids.push(table(["Service","Details","Price"],PR.one.map(r=>({c:[r.name,r.detail,money(r.price,2)]})),[35,40,25],2)); }
+  kids.push(P("All prices are plus applicable sales tax."+(PR.pw.length||PR.rec.length?" Monthly price is the weekly price × 4.33 weeks.":""),{color:MUTED,size:18,before:120}));
+  if(M.notes.length){
+    kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:NB, rows:[new TableRow({children:[new TableCell({shading:{fill:SOFT,type:ShadingType.CLEAR,color:"auto"}, margins:{top:160,bottom:160,left:200,right:200},
+      children:[P("Notes",{bold:true,color:BLUE,after:80}),...M.notes.map(x=>P(x,{bullet:true,after:40}))]})]})]}));
+  }
+  // terms
+  if(M.show.terms){ kids.push(H2("Terms and conditions",true)); M.terms.forEach(t=>{ if(t.title) kids.push(P(t.title,{bold:true,color:BLUE,before:120,after:60})); t.paras.forEach(p=>kids.push(P(p,{size:19}))); }); }
+  // agreement
+  kids.push(H2("Agreement",true));
+  kids.push(P(M.agree));
+  const ak=[["Property",M.property||"[Address]"]]; if(M.start) ak.push(["Start date",M.start]);
+  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:NB, rows:ak.map(([k,v])=>new TableRow({children:[cell(k,{w:30,color:MUTED}),cell(v,{w:70,bold:true})]}))}));
+  const sigLine=(label,val)=>[P(val||" ",{after:0,before:360}),new Paragraph({border:{top:{style:BorderStyle.SINGLE,size:6,color:INK,space:2}},spacing:{after:60},children:[new TextRun({text:label,size:18,color:MUTED})]})];
+  kids.push(P("",{after:120}));
+  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:NB, rows:[new TableRow({children:[
+    cell([P(M.client||"Client",{bold:true,after:0}),...sigLine("Signature"),...sigLine("Name and title"),...sigLine("Date")],{w:50}),
+    cell([P("Fleck Free",{bold:true,after:0}),...sigLine("Signature"),...sigLine("Name and title"),...sigLine("Date",M.date)],{w:50})]})]}));
+  kids.push(H3("Thank you for considering Fleck Free"));
+  M.closing.forEach(p=>kids.push(P(p)));
+  ["Review the proposal details.","Contact us with any questions.","Sign this agreement and return it to us to get started."].forEach(x=>kids.push(P(x,{num:true,after:40})));
+  const doc=new Document({creator:"Fleck Free", title:M.title,
+    styles:{default:{document:{run:{font:"Calibri",size:21,color:INK}}}},
+    numbering:{config:[{reference:"steps",levels:[{level:0,format:"decimal",text:"%1.",alignment:AlignmentType.START,style:{paragraph:{indent:{left:360,hanging:260}}}}]}]},
+    sections:[{properties:{page:{margin:{top:1000,bottom:1000,left:1100,right:1100}}},
+      footers:{default:new Footer({children:[P(M.contactLine,{align:AlignmentType.CENTER,size:16,color:MUTED,after:0})]})}, children:kids}]});
+  const blob=await Packer.toBlob(doc);
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fileBase()+".docx"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Word file downloaded");
+}
+function propPDF(){
+  $("#printRoot").innerHTML=propDocHTML();
+  const t=document.title; document.title=fileBase();
+  document.body.classList.add("printing");
+  const done=()=>{ document.body.classList.remove("printing"); document.title=t; window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done);
+  setTimeout(()=>{ window.print(); setTimeout(done,1000); },150);
+}
+
+/* ---------- proposal screen ---------- */
+function renderProposal(){
+  const P=prop(), ro=!canEditQuote(), T=quoteState(), pr=propPricing();
+  const dis=ro?"disabled":"";
+  const chk=(attr,on,label)=>`<label class="pchk"><input type="checkbox" ${attr} ${on?"checked":""} ${dis}><span>${label}</span></label>`;
+  const days=(k)=>`<div class="pdays">${DAYS.map((d,i)=>chk(`data-pday="${k}|${i}"`,P[k][i],d.slice(0,3))).join("")}</div>`;
+  let h=`<div class="phead"><button class="btn small" data-view="build">← Back to price</button><h1 style="margin:8px 0 2px">Proposal</h1><p class="hint" style="margin:0">Prices come from the price you built. Edit the wording here, then download.</p></div>`;
+  if(!quote.lines.length) h+=`<div class="flag warn">Add services on Build a price first.</div>`;
+  if(T.needsApproval && !["Approved","Sent","Won"].includes(quote.status)) h+=`<div class="flag warn">This price isn't approved yet. Get it approved before you send the proposal.</div>`;
+  h+=`<div class="actions" style="margin:12px 0"><button class="btn primary" id="pPdf">Download PDF</button><button class="btn" id="pWord">Download Word</button>${canBuild()?`<button class="btn" data-qa="save">Save</button>`:""}</div>
+  <p class="hint" style="margin:0 0 6px">PDF opens the print window: choose <b>Save as PDF</b>. Word downloads a .docx file you can edit.</p>`;
+  h+=`<div class="rsub">Cover</div>
+    <label class="f"><span>Title</span><input type="text" data-p="title" value="${esc(P.title)}" ${dis}></label>
+    <label class="f"><span>Customer</span><input type="text" id="pClient" value="${esc(quote.client)}" ${dis}></label>
+    <label class="f"><span>Contact person (optional)</span><input type="text" data-p="contact" value="${esc(P.contact)}" ${dis}></label>
+    <label class="f"><span>Property / address</span><input type="text" id="pProperty" value="${esc(quote.property)}" ${dis}></label>
+    <div class="pgrid"><label class="f"><span>Date prepared</span><input type="date" data-p="date" value="${esc(P.date)}" ${dis}></label>
+    <label class="f"><span>Start date (optional)</span><input type="date" data-p="start" value="${esc(P.start)}" ${dis}></label></div>`;
+  if(pr.pw.length){
+    h+=`<div class="rsub">Prevailing wage periods to show</div>`;
+    pr.pw.forEach(p=>{ h+=`<p class="hint" style="margin:4px 0">${esc(p.name)}</p><div class="ptiers">${p.rows.map(r=>chk(`data-ptier="${p.id}|${r.i}"`,r.on,`${esc(r.label)} <small>${money(r.weekly,2)}/wk</small>`)).join("")}</div>`; });
+  }
+  h+=`<div class="rsub">Service days</div><p class="hint" style="margin:0 0 4px">Cleaning and maintenance</p>${days("cleanDays")}<p class="hint" style="margin:8px 0 4px">Trash and recycling</p>${days("trashDays")}`;
+  h+=`<div class="rsub">Work schedule by day</div><p class="hint" style="margin:0 0 6px">One task per line. Leave a day blank to skip it. If all are blank, the proposal says a schedule will follow.</p>`;
+  h+=DAYS.map((d,i)=>`<label class="f"><span>${d}</span><textarea rows="2" data-psched="${i}" ${dis} placeholder="e.g. Trash and recycling removal">${esc(P.schedule[i])}</textarea></label>`).join("");
+  h+=`<div class="rsub">Notes</div><label class="f"><span>One note per line</span><textarea rows="5" id="pNotes" ${dis}>${esc(propNotes())}</textarea></label>
+    ${ro?"":`<button class="btn small" id="pNotesReset">Rebuild notes from the price</button>`}`;
+  h+=`<div class="rsub">Include</div>${chk('data-pshow="about"',P.show.about,"About Fleck Free")}${chk('data-pshow="services"',P.show.services,"Our services")}${chk('data-pshow="terms"',P.show.terms,"Terms and conditions")}
+    <p class="hint">Company text and terms are set in Service rules → Proposal text.</p>`;
+  $("#propForm").innerHTML=h;
+  renderPropPreview();
+}
+let pvTimer=null;
+function renderPropPreview(){ clearTimeout(pvTimer); pvTimer=setTimeout(()=>{ $("#propPreview").innerHTML=propDocHTML(); },60); }
+document.addEventListener("input",e=>{
+  const t=e.target; if(!t.closest||!t.closest("#propForm")) return;
+  const P=prop();
+  if(t.dataset.p){ P[t.dataset.p]=t.value; }
+  else if(t.dataset.psched){ P.schedule[+t.dataset.psched]=t.value; }
+  else if(t.id==="pNotes"){ P.notes=t.value; }
+  else if(t.id==="pClient"){ quote.client=t.value; setCustomer(); }
+  else if(t.id==="pProperty"){ quote.property=t.value; }
+  renderPropPreview();
+});
+document.addEventListener("change",e=>{
+  const t=e.target; if(!t.closest||!t.closest("#propForm")||t.type!=="checkbox") return;
+  const P=prop();
+  if(t.dataset.pday){ const [k,i]=t.dataset.pday.split("|"); P[k][+i]=t.checked?1:0; }
+  else if(t.dataset.ptier){ const [id,i]=t.dataset.ptier.split("|"); const cur=propPricing().pw.find(p=>p.id===id); let sel=cur.rows.filter(r=>r.on).map(r=>r.i); sel=t.checked?sel.concat(+i):sel.filter(x=>x!==+i); P.pwTiers[id]=sel.sort((a,b)=>a-b); }
+  else if(t.dataset.pshow){ P.show[t.dataset.pshow]=t.checked; }
+  renderPropPreview();
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="mkProp"){ if(!quote.lines.length){ toast("Add at least one service first"); return; } showView("proposal"); return; }
+  if(b.id==="pPdf"){ propPDF(); return; }
+  if(b.id==="pWord"){ propWord(); return; }
+  if(b.id==="pNotesReset"){ prop().notes=null; $("#pNotes").value=autoNotes(); renderPropPreview(); return; }
+});
 
 renderWho(); renderBuild();
 store.init();
