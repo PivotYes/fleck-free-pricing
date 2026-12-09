@@ -950,6 +950,7 @@ function renderSummary(){
   if(T.changes) h+=`<div class="flag warn" style="margin-top:0">${T.changes} number${T.changes>1?"s":""} changed from the rules.</div>`;
   if(T.below) h+=`<div class="flag bad">${T.below} line${T.below>1?"s":""} under minimum margin.</div>`;
   if(T.needsApproval && ["Draft","Changes needed"].includes(st)) h+=`<div class="flag info">Needs approval before it's sent.</div>`;
+  else if(["Draft","Changes needed"].includes(st)) h+=`<div class="hint" style="margin:0 0 6px">Matches the rules, so approval is optional.</div>`;
   if(changedAfter) h+=`<div class="flag warn">Changed after it was approved. Send for review again.</div>`;
   h+=`<div class="actions" style="margin-top:10px">${actionButtons(T,changedAfter)}</div></div>`;
   if(T.m.s||!T.j.s) h+=block("Monthly",T.m,"Recurring a month · "+money(T.m.s*12)+" a year");
@@ -965,8 +966,9 @@ function actionButtons(T,changedAfter){
   const st=quote.status, b=[], save=`<button class="btn" data-qa="save">Save</button>`;
   if(st==="Draft"||st==="Changes needed"){
     b.push(save);
-    if(T.needsApproval){ b.push(`<button class="btn primary" data-qa="review">Send for review</button>`); if(canApprove()) b.push(`<button class="btn good" data-qa="approve">Approve</button>`); }
-    else b.push(`<button class="btn primary" data-qa="sent">Mark as sent</button>`);
+    b.push(`<button class="btn primary" data-qa="review">Send for review</button>`);
+    if(canApprove()) b.push(`<button class="btn good" data-qa="approve">Approve</button>`);
+    if(!T.needsApproval) b.push(`<button class="btn" data-qa="sent">Mark as sent</button>`);
   } else if(st==="In review"){
     if(canApprove()) b.push(save,`<button class="btn good" data-qa="approve">Approve</button>`,`<button class="btn warnb" data-qa="changes">Send back</button>`);
     else b.push(`<span class="hint" style="margin:0">Waiting for review. Numbers are locked until it's approved or sent back.</span>`);
