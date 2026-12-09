@@ -113,7 +113,14 @@ table.kv tr.tot td{font-weight:700;border-bottom:0}
 .flag.ok{background:var(--good-soft);color:var(--good)}
 .flag.info{background:var(--teal-soft);color:var(--teal)}
 .tiers{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.tiers button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 10px;font-size:.8rem;cursor:pointer}
+.tiers button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:.82rem;cursor:pointer}
+.tiers button[aria-pressed="true"]{background:#034C8C;border-color:#034C8C;color:#fff}
+.tiers button:hover{border-color:#1879B5}
+.meter .mrange{position:absolute;left:0;right:0;top:-14px;width:100%;height:42px;margin:0;opacity:0;cursor:grab;z-index:3}
+.meter .mrange:active{cursor:grabbing}
+.meter.drag .pin{box-shadow:0 0 0 3px var(--surface)}
+.meter.drag .pin::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--ink);border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.meter:focus-within .pin::after{outline:3px solid var(--focus);outline-offset:2px}
 .mini{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:10px}
 .mini th{text-align:left;color:var(--muted);font-weight:400;padding:3px 4px;border-bottom:1px solid var(--line)}
 .mini td{padding:3px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -156,14 +163,22 @@ table.kv tr.tot td{font-weight:700;border-bottom:0}
 .pp-body h3:first-child{margin-top:0}
 .pp-body p{margin:0 0 10px}
 .pp-foot{border-top:1px solid #D3DEE9;margin:0 56px;padding:10px 0 22px;text-align:center;font-size:11px;color:#56687A;letter-spacing:.3px}
-.pp-cover .pp-coverband{background:linear-gradient(150deg,#034C8C 0%,#1879B5 100%);color:#fff;padding:60px 56px 70px;flex:1;display:flex;flex-direction:column;justify-content:flex-end}
-.pp-logo{margin-bottom:auto}.pp-logo img{height:84px;background:#fff;border-radius:10px;padding:8px 12px}
-.pp-eyebrow{text-transform:uppercase;letter-spacing:3px;font-size:13px;font-weight:700;color:#BFD8EE;margin-top:90px}
-.pp-cover h1{font-size:46px;line-height:1.1;margin:8px 0 10px;color:#fff}
-.pp-coversub{font-size:18px;opacity:.92}
-.pp-meta{width:calc(100% - 112px);margin:28px 56px 20px;border-collapse:collapse}
-.pp-meta td{vertical-align:top;padding:0 16px 0 0;font-weight:700;font-size:14px;width:33%}
-.pp-meta span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:#56687A;font-weight:700;margin-bottom:4px}
+.pc-top{display:flex;justify-content:space-between;align-items:center;padding:44px 56px 30px}
+.pc-logo{height:70px;width:auto}
+.pc-contact{text-align:right;font-size:12px;line-height:1.6;color:#56687A}
+.pc-photo{height:3.6in;overflow:hidden;border-bottom:6px solid #034C8C;box-shadow:inset 0 -10px 0 #1879B5}
+.pc-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-main{padding:44px 56px 20px;flex:1}
+.pc-eyebrow{text-transform:uppercase;letter-spacing:4px;font-size:12px;font-weight:700;color:#1879B5}
+.pp-cover h1{font-size:40px;line-height:1.12;margin:10px 0 8px;color:#0E2A45}
+.pc-sub{font-size:17px;color:#56687A}
+.pc-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;margin-top:34px;border-top:1px solid #D3DEE9;border-bottom:1px solid #D3DEE9}
+.pc-meta div{padding:14px 16px 14px 0;font-weight:700;font-size:14px}
+.pc-meta div+div{padding-left:16px;border-left:1px solid #D3DEE9}
+.pc-meta span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1.3px;color:#56687A;margin-bottom:5px}
+.pc-meta small{display:block;font-weight:400;font-size:12.5px;color:#56687A;margin-top:2px}
+.pc-bottom{background:#034C8C;color:#fff;display:flex;justify-content:space-between;padding:16px 56px;font-size:12px;letter-spacing:.3px}
+.pc-bottom span:last-child{color:#BFD8EE}
 .pp-svcs{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
 .pp-svc{border-left:3px solid #1879B5;padding:2px 0 2px 12px}.pp-svc b{color:#034C8C}.pp-svc p{margin:4px 0 0}
 .pp-kv{border-collapse:collapse;margin:0 0 12px}.pp-kv td{padding:3px 18px 3px 0}.pp-kv td:first-child{color:#56687A}.pp-kv td:last-child{font-weight:700}
@@ -696,25 +711,32 @@ function renderInputs(line){
     return `<div class="${f.wide?"wide":""}"><div style="font-size:.85rem;color:var(--muted);margin-bottom:4px">${esc(f.label)}</div><div class="seg" role="group">${f.opts.map(o=>`<button type="button" data-line="${line.id}" data-seg="${f.key}" data-val="${o[0]}" aria-pressed="${String(line.v[f.key])===o[0]}" ${ro?"disabled":""}>${esc(o[1])}</button>`).join("")}</div></div>`;
   }).join("");
 }
-function meterHTML(r){
+function meterHTML(r,line){
   const pts=[r.rate,r.breakEven,r.minRate,...r.tiers.map(t=>n(t.rate))].filter(x=>isFinite(x)&&x>0);
   if(pts.length<2||!r.minRate) return "";
-  let lo=Math.min(...pts), hi=Math.max(...pts); const pad=(hi-lo)*0.12||2; lo=Math.max(0,lo-pad); hi=hi+pad;
+  let lo=Math.min(...pts), hi=Math.max(...pts); const pad=(hi-lo)*0.15||2; lo=Math.max(0,lo-pad); hi=hi+pad;
+  lo=Math.floor(lo); hi=Math.ceil(hi);
   const P=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
-  let h=`<div class="meter" aria-hidden="true"><div class="zone z-min" style="left:${P(r.breakEven)}%;right:0"></div><div class="zone z-ok" style="left:${P(r.minRate)}%;right:0"></div>`;
+  const can=line&&canEditQuote();
+  let h=`<div class="meter${can?" drag":""}" data-lo="${lo}" data-hi="${hi}"><div class="zone z-min" style="left:${P(r.breakEven)}%;right:0"></div><div class="zone z-ok" style="left:${P(r.minRate)}%;right:0"></div>`;
+  if(can) h+=`<input type="range" class="mrange" data-mline="${line.id}" min="${lo}" max="${hi}" step="0.05" value="${Math.max(lo,Math.min(hi,r.rate)).toFixed(2)}" aria-label="Drag to set the rate per hour">`;
   r.tiers.forEach((t,i)=>{h+=`<div class="tick${["",' low',' lower'][i%3]}" style="left:${P(n(t.rate))}%"><em>${esc(t.label)}</em></div>`;});
   h+=`<div class="pin" style="left:${P(r.rate)}%"><i>${rate$(r.rate)}</i></div></div>`;
   h+=`<div class="legend"><span class="l1">Loses money</span><span class="l2">Under minimum margin</span><span class="l3">Minimum margin or better</span>${r.tiers.length?"<span>Marks: market rates</span>":""}</div>`;
+  if(can) h+=`<p class="hint" style="margin:0 0 8px">Drag the marker to set the price.</p>`;
   return h;
 }
-function renderResults(line){
-  const r=calc(line), per=r.period==="month"?"a month":"for the job";
-  let h=`<div class="bigrate"><b class="num">${rate$(r.rate)}</b><span>${esc(r.unit)}</span></div>`;
-  h+=meterHTML(r);
-  if(r.tiers.length && line.v.method==="rate" && canEditQuote()){
-    h+=`<div style="font-size:.8rem;color:var(--muted)">Use a market rate:</div><div class="tiers">${r.tiers.map((t,i)=>`<button type="button" data-line="${line.id}" data-tier="${i}">${esc(t.label)} ${rate$(n(t.rate))}</button>`).join("")}</div>`;
-  }
-  h+=`<table class="kv" style="margin-top:10px">`;
+function resTop(line,r){ return `<div class="bigrate"><b class="num">${rate$(r.rate)}</b><span>${esc(r.unit)}</span></div>`; }
+function resPick(line,r){
+  if(!canEditQuote()||(!r.tiers.length&&!r.minRate)) return "";
+  const on=x=>Math.abs(n(x)-r.rate)<0.005;
+  let b=r.tiers.map((t,i)=>`<button type="button" data-line="${line.id}" data-tier="${i}" aria-pressed="${on(t.rate)}">${esc(t.label)} <b>${rate$(n(t.rate))}</b></button>`).join("");
+  if(r.minRate) b=`<button type="button" data-line="${line.id}" data-tier="min" aria-pressed="${on(Math.ceil(r.minRate*100)/100)}">Lowest allowed <b>${rate$(Math.ceil(r.minRate*100)/100)}</b></button>`+b;
+  return `<div style="font-size:.8rem;color:var(--muted);margin-top:4px">Pick a price:</div><div class="tiers">${b}</div>`;
+}
+function resBody(line,r){
+  const per=r.period==="month"?"a month":"for the job";
+  let h=`<table class="kv" style="margin-top:10px">`;
   r.rows.forEach(x=>{h+=`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`;});
   h+=`<tr><td>Sales amount ${per}</td><td><b>${money(r.sales)}</b></td></tr><tr><td>Job costs</td><td>${money(r.cost)}</td></tr>`;
   h+=`<tr><td>Gross profit</td><td>${money(r.gp)}</td></tr><tr><td>Margin · Markup</td><td>${pct(r.gpPct)} · ${pct(r.markupPct)}</td></tr>`;
@@ -728,6 +750,21 @@ function renderResults(line){
   r.flags.forEach(f=>{h+=`<div class="flag ${f[0]}">${esc(f[1])}</div>`;});
   return h;
 }
+function renderResults(line){
+  const r=calc(line), id=line.id;
+  return `<div id="RT-${id}">${resTop(line,r)}</div><div id="RM-${id}">${meterHTML(r,line)}</div><div id="RP-${id}">${resPick(line,r)}</div><div id="RB-${id}">${resBody(line,r)}</div>`;
+}
+function dragRate(t,final){
+  const l=quote.lines.find(x=>x.id===t.dataset.mline); if(!l) return;
+  l.v.method="rate"; l.v.rate=Math.round(n(t.value)*100)/100;
+  if(final){ refreshInputs(l.id); refreshLine(l.id); return; }
+  const r=calc(l), m=t.closest(".meter"), lo=n(m.dataset.lo), hi=n(m.dataset.hi), pin=m.querySelector(".pin");
+  pin.style.left=Math.max(0,Math.min(100,(r.rate-lo)/(hi-lo)*100))+"%"; pin.querySelector("i").textContent=rate$(r.rate);
+  $("#RT-"+l.id).innerHTML=resTop(l,r); $("#RP-"+l.id).innerHTML=resPick(l,r); $("#RB-"+l.id).innerHTML=resBody(l,r);
+  $("#CH-"+l.id).innerHTML=chChip(l); const rs=$("#RS-"+l.id); if(rs) rs.innerHTML=ruleStrip(l); renderSummary();
+}
+document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("mrange")) dragRate(e.target,false); });
+document.addEventListener("change",e=>{ if(e.target.classList&&e.target.classList.contains("mrange")) dragRate(e.target,true); });
 function ruleStrip(line){
   if(line.type==="custom") return "";
   const cust=quoteCust(), cr=custRuleFor(cust,line.type), ch=changesOf(line);
@@ -1022,7 +1059,11 @@ document.addEventListener("click",e=>{
     if(b.dataset.seg==="method" && b.dataset.val==="markupPct" && old!=="markupPct"){ const cur=calc(l); l.v.markupPct=Math.round(cur.markupPct*10)/10; }
     l.v[b.dataset.seg]=b.dataset.val;
     refreshInputs(l.id); refreshLine(l.id); return; }
-  if(b.dataset.tier!==undefined && b.dataset.line){ const l=quote.lines.find(x=>x.id===b.dataset.line); const tr=calc(l).tiers[+b.dataset.tier]; l.v.rate=Math.round(n(tr.rate)*100)/100; refreshInputs(l.id); refreshLine(l.id); return; }
+  if(b.dataset.tier!==undefined && b.dataset.line){ const l=quote.lines.find(x=>x.id===b.dataset.line); const r=calc(l);
+    if(b.dataset.tier==="min"){ l.v.method="rate"; l.v.rate=Math.ceil(r.minRate*100)/100; }
+    else if(l.type==="pw"){ const mt=(rules.pw.markupTiers||[])[+b.dataset.tier]; l.v.method="markup"; l.v.markup=n(mt.add); }
+    else { const tr=r.tiers[+b.dataset.tier]; l.v.method="rate"; l.v.rate=Math.round(n(tr.rate)*100)/100; }
+    refreshInputs(l.id); refreshLine(l.id); return; }
   if(b.dataset.act){ const i=quote.lines.findIndex(x=>x.id===b.dataset.line); if(i<0)return; const l=quote.lines[i];
     if(b.dataset.act==="del") quote.lines.splice(i,1);
     if(b.dataset.act==="dup"){ const c=clone(l); c.id=uid("l"); c.name=l.name+" (copy)"; quote.lines.splice(i+1,0,c); }
@@ -1431,9 +1472,13 @@ function propDocHTML(){
   const dayRow=(label,arr)=>`<div class="pp-days"><span class="pp-dl">${label}</span>${DAY1.map((d,i)=>`<span class="pp-day ${arr[i]?"on":""}" title="${DAYS[i]}">${d}</span>`).join("")}<span class="pp-dn">${arr.filter(Boolean).length} day${arr.filter(Boolean).length===1?"":"s"} per week</span></div>`;
   let h=`<div class="ppdoc">`;
   // cover
-  h+=`<section class="pp-page pp-cover"><div class="pp-coverband"><div class="pp-logo">${logo?`<img src="${logo}" alt="Fleck Free">`:""}</div>
-    <div class="pp-eyebrow">Proposal</div><h1>${e(M.title)}</h1>${M.property?`<div class="pp-coversub">${e(M.property)}</div>`:""}</div>
-    <table class="pp-meta"><tr><td><span>Prepared for</span>${e(M.client||"[Customer]")}${M.contact?`<br>${e(M.contact)}`:""}</td><td><span>Site address</span>${e(M.property||"[Address]")}</td><td><span>Date prepared</span>${e(M.date)}</td></tr></table>${foot}</section>`;
+  const metaC=[["Prepared for",e(M.client||"[Customer]")+(M.contact?`<small>${e(M.contact)}</small>`:"")],["Site address",e(M.property||"[Address]")],["Date prepared",e(M.date)]].concat(M.start?[["Start date",e(M.start)]]:[]);
+  h+=`<section class="pp-page pp-cover">
+    <div class="pc-top">${logo?`<img class="pc-logo" src="${logo}" alt="Fleck Free">`:""}<div class="pc-contact">${[M.T.phone,M.T.email,M.T.web].filter(Boolean).map(e).join("<br>")}</div></div>
+    <div class="pc-photo"><img src="assets/cover.jpg" alt=""></div>
+    <div class="pc-main"><div class="pc-eyebrow">Proposal</div><h1>${e(M.title)}</h1>${M.property?`<div class="pc-sub">${e(M.property)}</div>`:""}
+      <div class="pc-meta">${metaC.map(([k,v])=>`<div><span>${k}</span>${v}</div>`).join("")}</div></div>
+    <div class="pc-bottom"><span>Prepared by <b>Fleck Free</b></span><span>Cleaning and maintenance services</span></div></section>`;
   // about + services
   if(M.show.about||M.show.services){
     let b="";
@@ -1464,7 +1509,7 @@ function propDocHTML(){
     s+=`<div class="pp-tcap">Recurring services</div>`+tbl(["Service","Hours / week","Weekly price","Monthly price"],rows);
   }
   if(P.one.length) s+=`<div class="pp-tcap">One-time services</div>`+tbl(["Service","Details","Price"],P.one.map(r=>({c:[e(r.name),e(r.detail),money(r.price,2)]})),"pp-one");
-  s+=`<p class="pp-muted">All prices are plus applicable sales tax.${P.pw.length||P.rec.length?" Monthly price is the weekly price × 4.33 weeks.":""}</p>`;
+  s+=`<p class="pp-muted">All prices are plus applicable sales tax.</p>`;
   if(M.notes.length) s+=`<div class="pp-notes"><b>Notes</b><ul>${M.notes.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>`;
   h+=page("Scope and pricing",s);
   // terms
@@ -1506,12 +1551,20 @@ async function propWord(){
   let logoRun=null; const img=$(".brand img");
   if(img&&img.src.startsWith("data:")){ const b=atob(img.src.split(",")[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
     const w=200, hgt=Math.round(w*(img.naturalHeight||94)/(img.naturalWidth||227)); logoRun=new ImageRun({data:u,transformation:{width:w,height:hgt}}); }
-  if(logoRun) kids.push(new Paragraph({spacing:{before:600,after:600},children:[logoRun]}));
-  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:NB, rows:[new TableRow({children:[new TableCell({shading:{fill:BLUE,type:ShadingType.CLEAR,color:"auto"}, margins:{top:500,bottom:500,left:400,right:400}, children:[
-    P("PROPOSAL",{color:"BFD8EE",bold:true,size:22,after:120}), P(M.title,{color:"FFFFFF",bold:true,size:60,after:M.property?120:0}), ...(M.property?[P(M.property,{color:"FFFFFF",size:28,after:0})]:[])]})]})]}));
-  kids.push(P("",{after:400}));
+  let photoRun=null;
+  try{ const buf=await (await fetch("assets/cover.jpg")).arrayBuffer(); photoRun=new ImageRun({data:new Uint8Array(buf),transformation:{width:668,height:223}}); }catch(_){}
   kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:NB, rows:[new TableRow({children:[
-    ["Prepared for",(M.client||"[Customer]")+(M.contact?"\n"+M.contact:"")],["Site address",M.property||"[Address]"],["Date prepared",M.date]].map(([k,v])=>cell([P(k.toUpperCase(),{size:16,color:MUTED,bold:true,after:60}),...v.split("\n").map(x=>P(x,{size:24,bold:true,after:0}))],{w:33}))})]}));
+    cell(logoRun?[new Paragraph({children:[logoRun]})]:[P("Fleck Free",{bold:true,size:40,color:BLUE})],{w:55}),
+    cell([M.T.phone,M.T.email,M.T.web].filter(Boolean).map(x=>P(x,{align:AlignmentType.RIGHT,size:18,color:MUTED,after:0})),{w:45})]})]}));
+  kids.push(P("",{after:200}));
+  if(photoRun) kids.push(new Paragraph({spacing:{after:0},border:{bottom:{style:BorderStyle.SINGLE,size:36,color:BLUE,space:0}},children:[photoRun]}));
+  kids.push(P("PROPOSAL",{bold:true,size:20,color:"1879B5",before:600,after:80}));
+  kids.push(P(M.title,{bold:true,size:56,color:INK,after:80}));
+  if(M.property) kids.push(P(M.property,{size:28,color:MUTED,after:400}));
+  const cm=[["Prepared for",(M.client||"[Customer]")+(M.contact?"\n"+M.contact:"")],["Site address",M.property||"[Address]"],["Date prepared",M.date]].concat(M.start?[["Start date",M.start]]:[]);
+  kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:{top:thin,bottom:thin,left:none,right:none,insideHorizontal:none,insideVertical:thin}, rows:[new TableRow({children:
+    cm.map(([k,v])=>cell([P(k.toUpperCase(),{size:15,color:MUTED,bold:true,after:60}),...v.split("\n").map((x,ix)=>P(x,{size:ix?20:24,bold:!ix,color:ix?MUTED:INK,after:0}))],{w:Math.floor(100/cm.length)}))})]}));
+  kids.push(P("Prepared by Fleck Free · Cleaning and maintenance services",{size:18,color:MUTED,before:500}));
   // about
   if(M.show.about||M.show.services){
     kids.push(H2(M.show.about?"About Fleck Free":"Our services",true));
@@ -1546,7 +1599,7 @@ async function propWord(){
     kids.push(table(["Service","Hours / week","Weekly price","Monthly price"],rows,[40,16,22,22],1));
   }
   if(PR.one.length){ kids.push(P("One-time services",{bold:true,before:160,after:80})); kids.push(table(["Service","Details","Price"],PR.one.map(r=>({c:[r.name,r.detail,money(r.price,2)]})),[35,40,25],2)); }
-  kids.push(P("All prices are plus applicable sales tax."+(PR.pw.length||PR.rec.length?" Monthly price is the weekly price × 4.33 weeks.":""),{color:MUTED,size:18,before:120}));
+  kids.push(P("All prices are plus applicable sales tax.",{color:MUTED,size:18,before:120}));
   if(M.notes.length){
     kids.push(new Table({width:{size:100,type:WidthType.PERCENTAGE}, borders:NB, rows:[new TableRow({children:[new TableCell({shading:{fill:SOFT,type:ShadingType.CLEAR,color:"auto"}, margins:{top:160,bottom:160,left:200,right:200},
       children:[P("Notes",{bold:true,color:BLUE,after:80}),...M.notes.map(x=>P(x,{bullet:true,after:40}))]})]})]}));
