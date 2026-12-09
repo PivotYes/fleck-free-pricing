@@ -140,6 +140,21 @@ table.kv tr.tot td{font-weight:700;border-bottom:0}
 .sheethead h2{font-size:1.05rem;margin:0}
 .sheethead .sp{margin-left:auto}
 .tablepanel{margin-bottom:14px}
+.cu-head{display:flex;align-items:center;gap:10px}
+.cu-logo{width:26px;height:26px;border-radius:7px;background:conic-gradient(from 200deg,#7B68EE,#FD71AF,#FFB800,#49CCF9,#7B68EE)}
+.cu-demo{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:.82rem;margin:10px 0 12px}
+.cu-res{border:1px solid var(--line);border-radius:10px;max-height:290px;overflow:auto;margin-bottom:6px}
+.cu-job{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--line);padding:10px 12px;cursor:pointer}
+.cu-job:last-child{border-bottom:0}.cu-job:hover{background:var(--bg)}
+.cu-job[aria-pressed="true"]{background:var(--teal-soft);box-shadow:inset 4px 0 0 #034C8C}
+.cu-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.cu-main{flex:1;min-width:0}.cu-main b{display:block}.cu-main small,.cu-side small{color:var(--muted);font-size:.78rem}
+.cu-side{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.cu-status{border:1px solid;border-radius:5px;padding:0 6px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.cu-files{display:flex;gap:4px}
+.cu-done{text-align:center;padding:10px 0}.cu-done ul{text-align:left;display:inline-block;margin:6px 0 12px}
+.cu-check{width:48px;height:48px;border-radius:50%;background:var(--good-soft);color:var(--good);font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 6px}
+@media (max-width:560px){.cu-side small{display:none}}
 .propwrap{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:1000px){.propwrap{grid-template-columns:1fr}}
 .propform .f{margin-bottom:8px;display:block}
@@ -379,6 +394,13 @@ dialog textarea{min-height:90px}
   <p class="hint">Copy this into the proposal, email or ClickUp.</p>
   <textarea id="copyText" readonly></textarea>
   <div class="dlg-foot"><button class="btn" data-close="copyDlg">Close</button><button class="btn primary" id="copyBtn">Copy text</button></div>
+</dialog>
+
+<dialog id="cuDlg" aria-labelledby="cuTitle">
+  <div class="cu-head"><span class="cu-logo" aria-hidden="true"></span><h2 id="cuTitle" style="margin:0">Send to ClickUp</h2><span class="chip warn">Demo</span></div>
+  <p class="cu-demo">Preview only: not connected to ClickUp yet. Jobs below are sample tasks.</p>
+  <div id="cuBody"></div>
+  <div class="dlg-foot"><button class="btn" data-close="cuDlg" id="cuCancel">Cancel</button><button class="btn primary" id="cuGo">Attach to task</button></div>
 </dialog>
 
 <dialog id="actDlg">
@@ -1646,7 +1668,7 @@ function renderProposal(){
   let h=`<div class="phead"><button class="btn small" data-view="build">← Back to price</button><h1 style="margin:8px 0 2px">Proposal</h1><p class="hint" style="margin:0">Prices come from the price you built. Edit the wording here, then download.</p></div>`;
   if(!quote.lines.length) h+=`<div class="flag warn">Add services on Build a price first.</div>`;
   if(T.needsApproval && !["Approved","Sent","Won"].includes(quote.status)) h+=`<div class="flag warn">This price isn't approved yet. Get it approved before you send the proposal.</div>`;
-  h+=`<div class="actions" style="margin:12px 0"><button class="btn primary" id="pPdf">Download PDF</button><button class="btn" id="pWord">Download Word</button>${canBuild()?`<button class="btn" data-qa="save">Save</button>`:""}</div>
+  h+=`<div class="actions" style="margin:12px 0"><button class="btn primary" id="pPdf">Download PDF</button><button class="btn" id="pWord">Download Word</button><button class="btn" id="cuOpenBtn">Send to ClickUp</button>${canBuild()?`<button class="btn" data-qa="save">Save</button>`:""}</div>
   <p class="hint" style="margin:0 0 6px">PDF opens the print window: choose <b>Save as PDF</b>. Word downloads a .docx file you can edit.</p>`;
   h+=`<div class="rsub">Cover</div>
     <label class="f"><span>Title</span><input type="text" data-p="title" value="${esc(P.title)}" ${dis}></label>
@@ -1664,6 +1686,7 @@ function renderProposal(){
   h+=DAYS.map((d,i)=>`<label class="f"><span>${d}</span><textarea rows="2" data-psched="${i}" ${dis} placeholder="e.g. Trash and recycling removal">${esc(P.schedule[i])}</textarea></label>`).join("");
   h+=`<div class="rsub">Notes</div><label class="f"><span>One note per line</span><textarea rows="5" id="pNotes" ${dis}>${esc(propNotes())}</textarea></label>
     ${ro?"":`<button class="btn small" id="pNotesReset">Rebuild notes from the price</button>`}`;
+  h+=cuHistory().replace('<button class="btn" id="cuOpenBtn">Send to ClickUp</button>','');
   h+=`<div class="rsub">Include</div>${chk('data-pshow="about"',P.show.about,"About Fleck Free")}${chk('data-pshow="services"',P.show.services,"Our services")}${chk('data-pshow="terms"',P.show.terms,"Terms and conditions")}
     <p class="hint">Company text and terms are set in Service rules → Proposal text.</p>`;
   $("#propForm").innerHTML=h;
@@ -1695,6 +1718,84 @@ document.addEventListener("click",e=>{
   if(b.id==="pPdf"){ propPDF(); return; }
   if(b.id==="pWord"){ propWord(); return; }
   if(b.id==="pNotesReset"){ prop().notes=null; $("#pNotes").value=autoNotes(); renderPropPreview(); return; }
+});
+
+
+/* ---------- ClickUp (demo, not connected yet) ---------- */
+const CU_DEMO=[
+  {id:"86b2xk1", address:"868 E 156th St, Bronx, NY 10455", name:"Front Gate Management: porter service", list:"Jobs › Bronx", status:"Estimating", color:"#E8A33D", who:"Office"},
+  {id:"86b2xm4", address:"701 Prospect Pl, Brooklyn, NY 11216", name:"Lux Living: building cleaning", list:"Jobs › Brooklyn", status:"Proposal sent", color:"#7B68EE", who:"Office"},
+  {id:"86b2xp9", address:"1520 Grand Concourse, Bronx, NY 10457", name:"Prevailing wage: 3 buildings", list:"Jobs › Bronx", status:"Site visit", color:"#4194F6", who:"Office"},
+  {id:"86b2xq2", address:"245 Kent Ave, Brooklyn, NY 11249", name:"Post construction cleaning: lobby and units", list:"Jobs › Brooklyn", status:"Estimating", color:"#E8A33D", who:"Office"},
+  {id:"86b2xr7", address:"88 Clinton St, New York, NY 10002", name:"Office cleaning: 2nd floor", list:"Jobs › Manhattan", status:"New lead", color:"#87909E", who:"Office"},
+  {id:"86b2xs3", address:"1230 Ocean Ave, Brooklyn, NY 11230", name:"Building cleaning and trash", list:"Jobs › Brooklyn", status:"Won", color:"#2E7D4F", who:"Office"}
+];
+const cuNorm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+function cuJobs(){
+  const list=CU_DEMO.slice(), addr=(quote.property||"").trim();
+  if(addr && !list.some(j=>cuNorm(j.address).startsWith(cuNorm(addr).split(" ").slice(0,3).join(" "))))
+    list.unshift({id:"86b2xz0", address:addr, name:(quote.client?quote.client+": ":"")+"cleaning contract", list:"Jobs › New leads", status:"Estimating", color:"#E8A33D", who:"Office"});
+  return list;
+}
+function cuSearch(q){ const t=cuNorm(q).split(" ").filter(Boolean); return cuJobs().filter(j=>{ const a=cuNorm(j.address+" "+j.name); return t.every(x=>a.includes(x)); }); }
+let cuSel=null;
+function cuResults(){
+  const q=$("#cuQ").value, res=cuSearch(q);
+  if(cuSel && !res.some(j=>j.id===cuSel)) cuSel=null;
+  if(!cuSel && res.length===1) cuSel=res[0].id;
+  $("#cuRes").innerHTML = res.length ? res.map(j=>`<button type="button" class="cu-job" data-cujob="${j.id}" aria-pressed="${cuSel===j.id}">
+      <span class="cu-dot" style="background:${j.color}"></span><span class="cu-main"><b>${esc(j.address)}</b><small>${esc(j.name)}</small></span>
+      <span class="cu-side"><span class="cu-status" style="color:${j.color};border-color:${j.color}">${esc(j.status)}</span><small>${esc(j.list)}</small></span></button>`).join("")
+    : `<div class="hint" style="padding:10px">No jobs match that address.</div>`;
+  $("#cuGo").disabled=!cuSel;
+}
+function cuOpen(){
+  if(!quote.lines.length){ toast("Add at least one service first"); return; }
+  cuSel=null;
+  const pr=propPricing(), mo=pr.recTotal+pr.pw.reduce((a,p)=>{const r=p.rows.find(x=>x.on);return a+(r?r.monthly:0);},0);
+  $("#cuBody").innerHTML=`<p class="hint" style="margin:0 0 10px">Find the job by its address, then attach the proposal to that task.</p>
+    <label class="f"><span>Job address</span><input type="text" id="cuQ" value="${esc((quote.property||"").split(",")[0])}" placeholder="e.g. 868 E 156th St" autocomplete="off"></label>
+    <div id="cuRes" class="cu-res"></div>
+    <div class="rsub">Attach</div>
+    <div class="cu-files">${[["pdf","PDF"],["docx","Word"],["both","Both"]].map((o,i)=>`<label class="pchk"><input type="radio" name="cuFile" value="${o[0]}" ${i===0?"checked":""}><span>${o[1]}</span></label>`).join("")}</div>
+    <p class="hint" style="margin:2px 0 8px" id="cuFname"></p>
+    <label class="f"><span>Comment on the task</span><textarea id="cuNote" rows="3">${esc("Proposal draft for "+(quote.client||"[Customer]")+(mo>0?". Starting monthly price "+money(mo,2)+" plus tax.":"."))}</textarea></label>
+    <label class="pchk"><input type="checkbox" id="cuStatus" checked><span>Move the task to <b>Proposal sent</b></span></label>`;
+  $("#cuGo").textContent="Attach to task"; $("#cuGo").hidden=false; $("#cuGo").disabled=true; $("#cuCancel").textContent="Cancel";
+  cuFname(); cuResults(); $("#cuDlg").showModal(); $("#cuQ").focus();
+}
+function cuFname(){ const v=(document.querySelector('input[name="cuFile"]:checked')||{}).value||"pdf", b=fileBase();
+  $("#cuFname").textContent = v==="both" ? b+".pdf and "+b+".docx" : b+"."+v; }
+function cuAttach(){
+  const job=cuJobs().find(j=>j.id===cuSel); if(!job) return;
+  const kind=document.querySelector('input[name="cuFile"]:checked').value, files=kind==="both"?["pdf","docx"]:[kind];
+  const note=$("#cuNote").value.trim(), moved=$("#cuStatus").checked;
+  $("#cuGo").disabled=true; $("#cuGo").textContent="Attaching…";
+  setTimeout(()=>{
+    const P=prop(); if(!P.clickup) P.clickup=[];
+    P.clickup.unshift({at:new Date().toISOString(), by:ME.id, taskId:job.id, task:job.name, address:job.address, files:files.map(f=>fileBase()+"."+f), note, moved});
+    $("#cuBody").innerHTML=`<div class="cu-done"><div class="cu-check">✓</div><h3>Attached to ClickUp</h3>
+      <p><b>${esc(job.address)}</b><br><span class="hint">${esc(job.name)} · ${esc(job.list)}</span></p>
+      <ul>${files.map(f=>`<li>Attached ${esc(fileBase()+"."+f)}</li>`).join("")}${note?`<li>Added a comment</li>`:""}${moved?`<li>Moved status to Proposal sent</li>`:""}</ul>
+      <button type="button" class="btn small" id="cuView">Open task in ClickUp</button></div>`;
+    $("#cuGo").hidden=true; $("#cuCancel").textContent="Done";
+    renderProposal();
+  },1100);
+}
+function cuHistory(){
+  const H=(prop().clickup||[]);
+  return `<div class="rsub">ClickUp <span class="chip warn" style="font-size:.7rem">Demo</span></div>
+    <button class="btn" id="cuOpenBtn">Send to ClickUp</button>
+    ${H.length?`<ul class="log" style="margin-top:8px">${H.map(x=>`<li><b>${esc(x.address)}</b> ${esc(x.files.length>1?"PDF and Word":x.files[0].split(".").pop().toUpperCase())} attached<small>${esc(when(x.at))} · ${esc(nameOf(x.by))}</small></li>`).join("")}</ul>`:`<p class="hint" style="margin:6px 0 0">Finds the job by address and attaches the proposal to it.</p>`}`;
+}
+document.addEventListener("input",e=>{ if(e.target.id==="cuQ") cuResults(); });
+document.addEventListener("change",e=>{ if(e.target.name==="cuFile") cuFname(); });
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="cuOpenBtn"){ cuOpen(); return; }
+  if(b.dataset.cujob){ cuSel=b.dataset.cujob; cuResults(); return; }
+  if(b.id==="cuGo"){ cuAttach(); return; }
+  if(b.id==="cuView"){ toast("Demo: this would open the task in ClickUp"); return; }
 });
 
 renderWho(); renderBuild();
