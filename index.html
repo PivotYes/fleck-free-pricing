@@ -76,6 +76,17 @@ input.changed{border-color:var(--warn);background:var(--warn-soft)}
 .line{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
 .line-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .line-head input{max-width:260px;font-weight:700}
+.ltog{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.ltog::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:-4px;transition:transform .15s}
+.line.min .ltog::before{transform:rotate(-45deg);margin:0 0 0 -3px}
+.ltog:hover{border-color:#1879B5}
+.lsum{display:none;font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.lsum b{color:var(--ink)}.lsum .warn{color:var(--warn);font-weight:700}.lsum .bad{color:var(--bad);font-weight:700}
+.line.min .lsum{display:inline}
+.line.min .line-rule,.line.min .line-body{display:none}
+.line.min .line-head{border-bottom:0;cursor:pointer}
+.line.min .line-head .sp{display:none}
+.line.min .line-head input{max-width:220px}
 .line-head .sp{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 .line-rule{padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line);font-size:.85rem;color:var(--muted)}
 .line-rule b{color:var(--ink)}
@@ -831,13 +842,19 @@ function ruleStrip(line){
   return h;
 }
 function chChip(line){ const ch=changesOf(line); return ch.length?`<span class="chip warn">${ch.length} change${ch.length>1?"s":""} from rules</span>`:""; }
+function lineSum(line){
+  const r=calc(line), c=r.gpPct<0?"bad":r.belowMin?"warn":"";
+  return `<b>${rate$(r.rate)}</b>${r.unit==="each"?"":"/hr"} · ${money(r.sales)} ${r.recurring?"a month":"job"} · <span class="${c}">${pct(r.gpPct)} margin</span>`;
+}
 function renderLine(line){
   const ro=!canEditQuote();
-  return `<article class="line" id="L-${line.id}">
+  return `<article class="line${line.min?" min":""}" id="L-${line.id}">
     <div class="line-head">
+      <button type="button" class="ltog" data-ltog="${line.id}" aria-expanded="${!line.min}" aria-label="${line.min?"Open":"Minimize"} this service" title="${line.min?"Open":"Minimize"}"></button>
       <span class="chip">${esc(TYPES[line.type].short)}</span>
       <input type="text" aria-label="Line name" data-line="${line.id}" data-name="1" value="${esc(line.name)}" ${ro?"disabled":""}>
       <span id="CH-${line.id}">${chChip(line)}</span>
+      <span class="lsum" id="LS-${line.id}">${lineSum(line)}</span>
       ${ro?"":`<span class="sp">
         ${line.type==="custom"?"":`<button class="btn small" data-act="reset" data-line="${line.id}">Back to rules</button>`}
         <button class="btn small" data-act="dup" data-line="${line.id}">Copy</button>
@@ -852,7 +869,7 @@ function renderLine(line){
 }
 let lineView = (function(){ try{ return localStorage.getItem("ff_view")==="table"?"table":"cards"; }catch(_){ return "cards"; } })();
 function renderViewbar(){
-  $("#viewbar").innerHTML = quote.lines.length ? `<span>View</span><div class="seg" role="group" aria-label="View">${[["cards","Cards (edit)"],["table","Table"]].map(o=>`<button type="button" data-lview="${o[0]}" aria-pressed="${lineView===o[0]}">${o[1]}</button>`).join("")}</div>` : "";
+  $("#viewbar").innerHTML = quote.lines.length ? `<span>View</span><div class="seg" role="group" aria-label="View">${[["cards","Cards (edit)"],["table","Table"]].map(o=>`<button type="button" data-lview="${o[0]}" aria-pressed="${lineView===o[0]}">${o[1]}</button>`).join("")}</div>${lineView==="cards"&&quote.lines.length>1?`<span class="sp" style="margin-left:auto;display:flex;gap:6px"><button class="btn small" data-lall="open">Expand all</button><button class="btn small" data-lall="min">Minimize all</button></span>`:""}` : "";
 }
 const MLBL={margin:"target margin",markupPct:"markup %",rate:"set rate",markup:"$ over cost",stack:"margin + extra markup"};
 function sheetTable(head,rows,opts){
@@ -930,6 +947,16 @@ document.addEventListener("click",e=>{
   if(b.dataset.lview){ lineView=b.dataset.lview; try{localStorage.setItem("ff_view",lineView);}catch(_){} renderLines(); return; }
   if(b.dataset.copysheet){ copySheet(b.dataset.copysheet); return; }
 });
+document.addEventListener("click",e=>{
+  const h=e.target.closest(".line.min .line-head");
+  if(h && !e.target.closest("button,input")){ const t=h.querySelector("[data-ltog]"); if(t) t.click(); return; }
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.ltog){ const l=quote.lines.find(x=>x.id===b.dataset.ltog); if(!l) return; l.min=!l.min;
+    const el=$("#L-"+l.id); el.classList.toggle("min",!!l.min); b.setAttribute("aria-expanded",String(!l.min)); b.title=l.min?"Open":"Minimize"; b.setAttribute("aria-label",(l.min?"Open":"Minimize")+" this service"); return; }
+  if(b.dataset.lall){ const m=b.dataset.lall==="min"; quote.lines.forEach(l=>{ l.min=m; }); renderLines(); return; }
+});
 function renderLines(){
   renderViewbar();
   $("#lines").innerHTML = !quote.lines.length ? `<div class="empty">Add the first service below to start the price.</div>` : lineView==="table" ? renderTableView() : quote.lines.map(renderLine).join("");
@@ -1001,6 +1028,7 @@ function refreshLine(id){
   $("#R-"+id).innerHTML=renderResults(l);
   const rs=$("#RS-"+id); if(rs) rs.innerHTML=ruleStrip(l);
   $("#CH-"+id).innerHTML=chChip(l);
+  const ls=$("#LS-"+id); if(ls) ls.innerHTML=lineSum(l);
   renderSummary();
 }
 function refreshInputs(id){ const l=quote.lines.find(x=>x.id===id); if(l) $("#I-"+id).innerHTML=renderInputs(l); }
