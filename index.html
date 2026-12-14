@@ -457,7 +457,7 @@ const START_RULES = {
     tiers:[{label:"Lowest",rate:38},{label:"Cheap",rate:40},{label:"Good",rate:41},{label:"Better",rate:42},{label:"Very good",rate:43},{label:"Top",rate:45}], extras:[] },
   rm:{ name:"Repairs and maintenance", billRate:95, techCostPerHour:0, materialsMarkupPct:0, overheadPct:20.8, targetMargin:30, minMargin:25, extras:[] },
   proposal:{"about": "Fleck Free provides professional cleaning and maintenance services for commercial and residential properties: offices, multi-family buildings, retail stores, healthcare facilities, and private homes.\n\nA clean, healthy space improves productivity and well-being, and it leaves a lasting impression on everyone who walks in. Our team is trained, experienced, and committed to thorough, efficient, and responsible work.\n\nWe work closely with every client to understand their property and their expectations, and we provide great customer service at every step. Property managers, business owners, and homeowners rely on Fleck Free to keep their spaces clean, well maintained, healthy, and inviting.", "services": "## Residential cleaning\nFloor-to-ceiling care, window and wall washing, trash removal, street cleaning, and winter snow removal, so your building stays clean in every season.\n\n## Commercial spaces\nOffices, warehouses, and commercial buildings. Floor care and surface sanitizing that keep your workspace professional.\n\n## Post construction cleaning\nDebris removal and detailed cleaning that get a finished project ready for move-in.\n\n## Laborers\nSkilled, reliable, OSHA-certified laborers who get the job done right.", "terms": "## Payment information\nTo process payment, we need a credit card or an ACH form on file. Credit card payments carry a 3% surcharge.\n\n## Payment terms and contract structure\nFleck Free's services are structured around annual agreements, providing consistent support and maintenance for your property. Our billing cycle starts on the first of each month, and invoices are issued then.\n\nUnless otherwise specified in the Contract Rider, all services performed under any federal, state, or city prevailing wage law shall comply with such laws, and the contract price shall be adjusted accordingly to ensure compliance. For example, if the wage rate or supplemental wage rate increases under Article 9 of New York Labor Law, the additional labor cost shall be automatically added to the next applicable invoice. Fleck Free shall also adjust contract rates to comply with overtime requirements (work performed over 40 hours per week or 8 hours per day), vacation, and sick time.\n\nPayment terms are net 30: invoices are due within 30 days of the invoice date.\n\n## Billing disputes\nCustomers must submit written disputes to the Fleck Free office within 30 days of the billing date, stating the amount, the issue, and the reason for the dispute. Both Fleck Free and the client agree to work quickly to resolve any dispute.\n\n## Cancellation\nTo end services for convenience, a 30-day written notice of cancellation must be provided to our staff. This notice allows a smooth transition and time to settle any outstanding matters. By signing this agreement, you agree to the contract period outlined in it. This agreement applies to all premises listed in it and in any Rider to Cleaning Services Agreement you sign.\n\n## Insurance coverage\nFleck Free carries a General Liability insurance policy with a coverage limit of $500,000. You agree to add Fleck Free to your property and casualty insurance as an additional insured for the duration of the services, and to provide the Certificate of Insurance on request. Fleck Free also carries Workers' Compensation insurance to protect our employees and clients.\n\n## Indemnification\nYou agree to defend, indemnify, and hold Fleck Free, its officers, officials, employees, and volunteers harmless from any and all claims, injuries, damages, losses, or suits, including attorney fees, arising out of or in connection with the performance of this agreement, except for injuries and damages caused by the sole negligence of the company.\n\n## Limitation of liability\nIn no event shall either party be liable to the other party for any indirect, incidental, special, consequential, or punitive damages (including, but not limited to, lost profits, business interruption, or lost data) arising out of or in connection with this agreement, even if such party has been advised of the possibility of such damages, except in cases of gross negligence or willful misconduct by either party.\n\n## Security access\nWe ask for access to your building's camera system. It helps us keep our staff safe, maintain quality control, communicate with building management, and supervise in real time. We use the system responsibly and keep it confidential.\n\n## Snow and ice removal\nWe clear sidewalks next to the property and keep pathways to entry doors clear between 7 AM and 9 PM, within 4 hours after a snow or ice storm ends. If a storm continues past 9 PM, clearing is done by 11 AM the next day. If a storm continues past 7 AM, clearing is done within 4 hours after it ends. If ice can't be fully cleared, we will let you know about exterior conditions. We provide one round of snow clearing and one ice melt application per storm, unless otherwise requested. Additional services are available on request. Snow removal and ice melt materials are not included in the monthly fee.\n\n## Supplies and equipment\nFleck Free offers cleaning supplies such as disinfectants, mops, and buckets. These may be billed separately or included in the contract price, as agreed with each client. Clients provide equipment such as snow plows, vacuums, carpet cleaners, and power washers, along with storage for them.", "agreement": "By signing below, I agree to enter the maintenance contract for the property listed above for the specified time period. To end the services, a notice of cancellation must be provided 30 days in advance.", "closing": "We appreciate the opportunity to present this proposal and look forward to caring for your property.", "phone": "718.305.1414", "email": "Info@fleckfree.com", "web": "Fleckfree.com"},
-  labor:{ name:"Laborers (hourly, for another company)", payRate:22, empCostPct:14, overheadPct:20.8, targetMargin:20, extraMarkupPct:10, minMargin:15, extras:[] }
+  labor:{ name:"Laborers (hourly, for another company)", payRate:22, empCostPct:14, overheadPct:20.8, targetMargin:27.3, extraMarkupPct:0, minMargin:15, extras:[] }
 };
 const TYPES = {
   steady:{short:"Regular building", recurring:true},
@@ -493,6 +493,7 @@ function marginFromMarkup(k){ return k<=-100?0:k/(100+k)*100; }
 function mergeRules(saved){
   const r = clone(START_RULES); if(!saved) return r;
   for(const k of SVC_KEYS.concat(["proposal"])){ if(saved[k] && typeof saved[k]==="object") r[k]=Object.assign(r[k],saved[k]); }
+  const L=r.labor; if(n(L.extraMarkupPct)>0){ L.targetMargin=Math.round((1-(1-n(L.targetMargin)/100)/(1+n(L.extraMarkupPct)/100))*1000)/10; L.extraMarkupPct=0; }
   return r;
 }
 function extrasSplit(extras){
@@ -569,10 +570,10 @@ function lineDefaults(type, cust){
     else if(r.method==="addHr" && (type==="pw"||type==="pwm")){ d.method="markup"; d.markup=v; }
     if(r.minMargin!==""&&r.minMargin!=null) d.minMargin=n(r.minMargin);
   }
-  return d;
+  return normalizePricing(type,d);
 }
 function quoteCust(){ return customerById(quote.customerId); }
-function fillMissing(line){ const d=lineDefaults(line.type,quoteCust()); for(const k in d){ if(!(k in line.v)) line.v[k]=d[k]; } }
+function fillMissing(line){ const d=lineDefaults(line.type,quoteCust()); for(const k in d){ if(!(k in line.v)) line.v[k]=d[k]; } normalizePricing(line.type,line.v); }
 
 /* ---------- calculations ---------- */
 function calc(line){
@@ -663,14 +664,27 @@ function sel(key,label,opts){return {k:"sel",key,label,opts};}
 function seg(key,label,opts,wide){return {k:"seg",key,label,opts,wide};}
 function head(label){return {k:"head",label};}
 function priceFields(v,opts){
-  const f=[seg("method","How to price",opts.map(o=>[o,METHOD_NAMES[o]]),true)];
-  if(v.method==="margin") f.push(num("targetMargin","Target margin","%"));
-  if(v.method==="markupPct") f.push(num("markupPct","Markup on cost","%"));
-  if(v.method==="rate") f.push(num("rate","Charge / hr","$"));
-  if(v.method==="markup") f.push(num("markup","Add per hour","$"));
-  if(v.method==="stack") f.push(num("targetMargin","Margin","%"),num("extraMarkupPct","Extra markup","%"));
+  const f=[ opts[0]==="rate" ? num("rate","Charge / hr","$") : num("targetMargin","Target margin","%") ];
   f.push(num("minMargin","Minimum margin","%"),num("overheadPct","Overhead share","%"));
   return f;
+}
+/* one way to price: margin (repairs: charge per hour). Older methods convert here. */
+const RATE_TYPES=["rm"];
+function solveMargin(line,rate){
+  const t={type:line.type,v:Object.assign({},line.v,{method:"margin"})};
+  let lo=-300, hi=95;
+  for(let i=0;i<60;i++){ const mid=(lo+hi)/2; t.v.targetMargin=mid; if(calc(t).rate<rate) lo=mid; else hi=mid; }
+  return Math.round(((lo+hi)/2)*100)/100;
+}
+function normalizePricing(type,v){
+  if(type==="custom") return v;
+  if(RATE_TYPES.includes(type)){ if(v.method!=="rate"){ const r=calc({type,v}).rate; v.rate=Math.round(r*100)/100; v.method="rate"; } return v; }
+  if(v.method!=="margin"){ const r=calc({type,v}).rate; v.targetMargin=solveMargin({type,v},r); v.method="margin"; }
+  return v;
+}
+function setRateTo(line,rate){
+  if(RATE_TYPES.includes(line.type)){ line.v.method="rate"; line.v.rate=Math.round(rate*100)/100; }
+  else { line.v.method="margin"; line.v.targetMargin=solveMargin(line,rate); }
 }
 const FIELDS = {
   steady: v => [
@@ -705,7 +719,7 @@ const FIELDS = {
   rm: v => [
     num("hours","Billable hours"), num("techCostPerHour","Tech cost / hr","$"),
     num("materials","Materials cost","$"), num("materialsMarkupPct","Materials markup","%"),
-    ...priceFields(v,["rate","margin","markupPct"])
+    ...priceFields(v,["rate"])
   ],
   labor: v => [
     num("people","Number of laborers"), num("hours","Hours per week each"),
@@ -773,7 +787,7 @@ function meterHTML(r,line){
 function resTop(line,r){ return `<div class="bigrate"><b class="num">${rate$(r.rate)}</b><span>${esc(r.unit)}</span></div>`; }
 function resPick(line,r){
   if(!canEditQuote()||(!r.tiers.length&&!r.minRate)) return "";
-  const on=x=>Math.abs(n(x)-r.rate)<0.005;
+  const on=x=>Math.abs(n(x)-r.rate)<0.015;
   let b=r.tiers.map((t,i)=>`<button type="button" data-line="${line.id}" data-tier="${i}" aria-pressed="${on(t.rate)}">${esc(t.label)} <b>${rate$(n(t.rate))}</b></button>`).join("");
   if(r.minRate) b=`<button type="button" data-line="${line.id}" data-tier="min" aria-pressed="${on(Math.ceil(r.minRate*100)/100)}">Lowest allowed <b>${rate$(Math.ceil(r.minRate*100)/100)}</b></button>`+b;
   return `<div style="font-size:.8rem;color:var(--muted);margin-top:4px">Pick a price:</div><div class="tiers">${b}</div>`;
@@ -783,7 +797,7 @@ function resBody(line,r){
   let h=`<table class="kv" style="margin-top:10px">`;
   r.rows.forEach(x=>{h+=`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`;});
   h+=`<tr><td>Sales amount ${per}</td><td><b>${money(r.sales)}</b></td></tr><tr><td>Job costs</td><td>${money(r.cost)}</td></tr>`;
-  h+=`<tr><td>Gross profit</td><td>${money(r.gp)}</td></tr><tr><td>Margin · Markup</td><td>${pct(r.gpPct)} · ${pct(r.markupPct)}</td></tr>`;
+  h+=`<tr><td>Gross profit</td><td>${money(r.gp)}</td></tr><tr><td>Margin</td><td>${pct(r.gpPct)}</td></tr>`;
   h+=`<tr><td>Overhead share (${pct(n(line.v.overheadPct))})</td><td>${money(-r.overhead)}</td></tr>`;
   h+=`<tr class="tot"><td>Profit after overhead</td><td>${money(r.net)} (${pct(r.netPct)})</td></tr></table>`;
   if(r.byTier){
@@ -800,7 +814,7 @@ function renderResults(line){
 }
 function dragRate(t,final){
   const l=quote.lines.find(x=>x.id===t.dataset.mline); if(!l) return;
-  l.v.method="rate"; l.v.rate=Math.round(n(t.value)*100)/100;
+  setRateTo(l,n(t.value));
   if(final){ refreshInputs(l.id); refreshLine(l.id); return; }
   const r=calc(l), m=t.closest(".meter"), lo=n(m.dataset.lo), hi=n(m.dataset.hi), pin=m.querySelector(".pin");
   pin.style.left=Math.max(0,Math.min(100,(r.rate-lo)/(hi-lo)*100))+"%"; pin.querySelector("i").textContent=rate$(r.rate);
@@ -880,23 +894,23 @@ function pwSheet(line){
     ${sheetTable(head,rows)}${notes.map(t=>`<p class="hint" style="margin:6px 0 0">${esc(t)}</p>`).join("")}</div>`, head, data};
 }
 function allSheet(){
-  const head=["Service","Name","Hrs / week","Hrs / month","Cost / hr","Rate / hr","Priced by","Weekly price","Monthly or job price","Yearly price","Job costs","Gross profit","Margin","Profit after overhead"];
+  const head=["Service","Name","Hrs / week","Hrs / month","Cost / hr","Rate / hr","Weekly price","Monthly or job price","Yearly price","Job costs","Gross profit","Margin","Profit after overhead"];
   const data=[]; const T={s:0,c:0,gp:0,net:0}; let anyRec=false;
   const rows=quote.lines.map(l=>{
     const r=calc(l), rec=!!r.recurring; if(rec){anyRec=true;T.s+=r.sales;T.c+=r.cost;T.gp+=r.gp;T.net+=r.net;}
     const hw = rec&&r.hours>0 ? (r.hours/WEEKS).toFixed(1) : "";
     const mc = r.gpPct<0?"bad":r.belowMin?"warn":"";
-    const cells=[esc(TYPES[l.type].short),esc(l.name||""),hw,r.hours>0?r.hours.toFixed(1):"",r.hours>0?rate$(r.costHr):"",r.rate?rate$(r.rate):"",esc(MLBL[l.v.method]||""),rec?money(r.sales/WEEKS,2):"",money(r.sales,2)+(rec?"":" (job)"),rec?money(r.sales*12,2):"",money(r.cost,2),money(r.gp,2),{v:pct(r.gpPct),cls:mc},money(r.net,2)];
+    const cells=[esc(TYPES[l.type].short),esc(l.name||""),hw,r.hours>0?r.hours.toFixed(1):"",r.hours>0?rate$(r.costHr):"",r.rate?rate$(r.rate):"",rec?money(r.sales/WEEKS,2):"",money(r.sales,2)+(rec?"":" (job)"),rec?money(r.sales*12,2):"",money(r.cost,2),money(r.gp,2),{v:pct(r.gpPct),cls:mc},money(r.net,2)];
     data.push(cells.map(c=>typeof c==="object"?c.v:c));
     return {cells};
   });
   if(anyRec){
-    const cells=["Monthly total","","","","","","",money(T.s/WEEKS,2),money(T.s,2),money(T.s*12,2),money(T.c,2),money(T.gp,2),pct(marginOf(T.s,T.c)),money(T.net,2)];
+    const cells=["Monthly total","","","","","",money(T.s/WEEKS,2),money(T.s,2),money(T.s*12,2),money(T.c,2),money(T.gp,2),pct(marginOf(T.s,T.c)),money(T.net,2)];
     data.push(cells); rows.push({cls:"tot",cells});
   }
   return {html:`<div class="panel tablepanel"><div class="sheethead"><h2>All services</h2><span class="sp"><button class="btn small" data-copysheet="all">Copy for Google Sheets</button></span></div>
     <p class="hint" style="margin:6px 0 0">Switch to Cards to change numbers. One-time jobs show their job price and are left out of the monthly total.</p>
-    ${sheetTable(head,rows,{left:[0,1,6]})}</div>`, head, data};
+    ${sheetTable(head,rows,{left:[0,1]})}</div>`, head, data};
 }
 function renderTableView(){
   let h=allSheet().html;
@@ -1106,9 +1120,8 @@ document.addEventListener("click",e=>{
     l.v[b.dataset.seg]=b.dataset.val;
     refreshInputs(l.id); refreshLine(l.id); return; }
   if(b.dataset.tier!==undefined && b.dataset.line){ const l=quote.lines.find(x=>x.id===b.dataset.line); const r=calc(l);
-    if(b.dataset.tier==="min"){ l.v.method="rate"; l.v.rate=Math.ceil(r.minRate*100)/100; }
-    else if(l.type==="pw"||l.type==="pwm"){ const mt=(rules[l.type].markupTiers||[])[+b.dataset.tier]; l.v.method="markup"; l.v.markup=n(mt.add); }
-    else { const tr=r.tiers[+b.dataset.tier]; l.v.method="rate"; l.v.rate=Math.round(n(tr.rate)*100)/100; }
+    if(b.dataset.tier==="min") setRateTo(l,Math.ceil(r.minRate*100)/100);
+    else setRateTo(l,n(r.tiers[+b.dataset.tier].rate));
     refreshInputs(l.id); refreshLine(l.id); return; }
   if(b.dataset.act){ const i=quote.lines.findIndex(x=>x.id===b.dataset.line); if(i<0)return; const l=quote.lines[i];
     if(b.dataset.act==="del") quote.lines.splice(i,1);
@@ -1209,15 +1222,16 @@ function openCustomer(id, presetName){
   $("#cDelete").hidden=!c;
   renderCustRules(); $("#custDlg").showModal();
 }
-function custHint(r){ return r.method==="markupPct"&&n(r.value)>0 ? `${n(r.value)}% markup = ${pct(marginFromMarkup(n(r.value)))} margin` : r.method==="margin"&&n(r.value)>0&&n(r.value)<100 ? `${pct(n(r.value))} margin = ${markupFromMargin(n(r.value))}% markup` : ""; }
+function custHint(r){ return r.method==="markupPct"&&n(r.value)>0 ? `${n(r.value)}% markup = ${pct(marginFromMarkup(n(r.value)))} margin` : r.method==="margin"&&n(r.value)>0&&n(r.value)<100 ? `Price = cost ÷ ${+(1-n(r.value)/100).toFixed(3)}` : ""; }
 function updateCustHint(i){ const el=document.getElementById("ch-"+i); if(el) el.textContent=custHint(custDraft.rules[i]); }
 function renderCustRules(){
   const svcOpts=[["all","All services"],...SVC_KEYS.map(k=>[k,TYPES[k].short])];
-  const mOpts=[["markupPct","Markup % on cost"],["margin","Margin %"],["rate","Set rate $/hr"],["addHr","$/hr over cost (prevailing wage)"]];
+  const OLD={markupPct:"Markup % (old)",addHr:"$/hr over cost (old)"};
+  const mOptsFor=r=>[["margin","Margin %"],["rate","Rate $/hr"]].concat(OLD[r.method]?[[r.method,OLD[r.method]]]:[]);
   if(!custDraft.rules.length){ $("#cRules").innerHTML=`<p class="hint">No pricing rules. Add one, or save with just a note.</p>`; return; }
   $("#cRules").innerHTML=`<table class="rtable"><tr><th>Service</th><th>Price by</th><th>Value</th><th>Min margin %</th><th></th></tr>${custDraft.rules.map((r,i)=>`<tr>
     <td><select data-cr="${i}" data-f="service">${svcOpts.map(o=>`<option value="${o[0]}" ${r.service===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></td>
-    <td><select data-cr="${i}" data-f="method">${mOpts.map(o=>`<option value="${o[0]}" ${r.method===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></td>
+    <td><select data-cr="${i}" data-f="method">${mOptsFor(r).map(o=>`<option value="${o[0]}" ${r.method===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></td>
     <td><input type="number" step="any" data-cr="${i}" data-f="value" value="${esc(r.value)}" style="width:90px"></td>
     <td><input type="number" step="any" data-cr="${i}" data-f="minMargin" value="${esc(r.minMargin)}" placeholder="Service" style="width:90px"></td>
     <td><button class="btn small" data-cdel="${i}">Remove</button></td></tr>
@@ -1301,8 +1315,8 @@ function renderRules(){
      <div class="rsub">Market rates</div>${rTable("post.tiers",[["label","Name","text"],["rate","Rate / hr $","num"]],{label:"",rate:0},"Add rate")}`);
   h+=svcBox("rm",R.rm.name,"Techs are salaried. Use their cost per hour so the profit is real.",
     rNum("rm.billRate","Charge / hr","$")+rNum("rm.techCostPerHour","Tech cost / hr","$")+rNum("rm.materialsMarkupPct","Materials markup","%")+rNum("rm.targetMargin","Target margin","%")+rNum("rm.minMargin","Minimum margin","%")+rNum("rm.overheadPct","Overhead share","%"));
-  h+=svcBox("labor",R.labor.name,"Hourly laborers we supply to another company. Margin first, then the extra markup on top.",
-    rNum("labor.payRate","Pay rate / hr","$")+rNum("labor.empCostPct","Employee costs","%")+rNum("labor.targetMargin","Margin","%")+rNum("labor.extraMarkupPct","Extra markup","%")+rNum("labor.minMargin","Minimum margin","%")+rNum("labor.overheadPct","Overhead share","%"));
+  h+=svcBox("labor",R.labor.name,"Hourly laborers we supply to another company.",
+    rNum("labor.payRate","Pay rate / hr","$")+rNum("labor.empCostPct","Employee costs","%")+rNum("labor.targetMargin","Target margin","%")+rNum("labor.minMargin","Minimum margin","%")+rNum("labor.overheadPct","Overhead share","%"));
   h+=secOpen("proposal","Proposal text",`<p class="hint">Used in every proposal. In Our services and Terms, start each section with ## and its title. Leave a blank line between paragraphs.</p>
     <div class="fields">${rText("proposal.phone","Phone")}${rText("proposal.email","Email")}${rText("proposal.web","Website")}</div>
     <div class="fields" style="grid-template-columns:1fr">${rArea("proposal.about","About Fleck Free",7)}${rArea("proposal.services","Our services",9)}${rArea("proposal.terms","Terms and conditions",16)}${rArea("proposal.agreement","Agreement statement (above signatures)",3)}${rArea("proposal.closing","Thank you message",3)}</div>`);
