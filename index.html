@@ -80,9 +80,13 @@ input.changed{border-color:var(--warn);background:var(--warn-soft)}
 .ltog::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:-4px;transition:transform .15s}
 .line.min .ltog::before{transform:rotate(-45deg);margin:0 0 0 -3px}
 .ltog:hover{border-color:#1879B5}
-.lsum{display:none;font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.lsum b{color:var(--ink)}.lsum .warn{color:var(--warn);font-weight:700}.lsum .bad{color:var(--bad);font-weight:700}
-.line.min .lsum{display:inline}
+.lsum{display:none;align-items:center;gap:14px;margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.lsum .lprice b{font-size:1.6rem;line-height:1;color:var(--ink)}
+.lsum .lprice small{font-size:.85rem;color:var(--muted)}
+.lsum .lmeta{font-size:.85rem;line-height:1.35;text-align:right;border-left:1px solid var(--line);padding-left:14px}
+.lsum .lmeta b{color:var(--ink);font-size:1rem}
+.lsum .warn{color:var(--warn);font-weight:700}.lsum .bad{color:var(--bad);font-weight:700}
+.line.min .lsum{display:flex}
 .line.min .line-rule,.line.min .line-body{display:none}
 .line.min .line-head{border-bottom:0;cursor:pointer}
 .line.min .line-head .sp{display:none}
@@ -844,7 +848,7 @@ function ruleStrip(line){
 function chChip(line){ const ch=changesOf(line); return ch.length?`<span class="chip warn">${ch.length} change${ch.length>1?"s":""} from rules</span>`:""; }
 function lineSum(line){
   const r=calc(line), c=r.gpPct<0?"bad":r.belowMin?"warn":"";
-  return `<b>${rate$(r.rate)}</b>${r.unit==="each"?"":"/hr"} · ${money(r.sales)} ${r.recurring?"a month":"job"} · <span class="${c}">${pct(r.gpPct)} margin</span>`;
+  return `<span class="lprice"><b>${rate$(r.rate)}</b><small>${r.unit==="each"?" each":" /hr"}</small></span><span class="lmeta"><b>${money(r.sales)}</b> ${r.recurring?"a month":"for the job"}<br><span class="${c}">${pct(r.gpPct)} margin</span></span>`;
 }
 function renderLine(line){
   const ro=!canEditQuote();
